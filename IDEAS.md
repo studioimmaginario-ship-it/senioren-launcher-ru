@@ -70,3 +70,39 @@ Blocking that needs device-owner or lock-task mode, a much larger step.
 
 Allow placing contacts directly on one of the home screen pages. Tapping a
 contact tile starts a call to that person right away, with no extra screens.
+
+## Notifications
+
+### Notification history
+
+Keep a list of the notifications that came in, so the senior (or a helper)
+can see later what they missed, also after a notification was swiped away
+by accident or cleared with `#NOTIFICATIES_WEG`.
+
+- Something to start from: `service/NotificationListener.kt` already sees
+  every notification posted and removed, but only counts them (for the
+  badges on the home tiles); nothing is kept.
+- Show it as a simple screen: newest first, app name, sender, time, and a
+  big "Open" button that does what the notification would have done.
+- Keep it short (a few days, or the last 50) and on the phone only. Message
+  texts are private: decide whether to keep the text, or only "a message
+  from X".
+- Android has its own notification history (Settings > Notifications), but
+  it is hard to find and off by default.
+
+## Safety
+
+### Tell the SOS contacts when the battery is low
+
+`receiver/BatteryReceiver.kt` is registered for `BATTERY_LOW` but does
+nothing yet (a placeholder: `/* SMS versturen naar SOS-contacten */`, the same
+in the original app). A phone that dies unnoticed can't send an SOS or ring.
+
+- Android 8+ may never deliver `BATTERY_LOW` to a receiver declared in the
+  manifest. Check the level from something that already runs (the Telegram
+  keep-alive or step counter service, or a periodic WorkManager job) instead.
+- Send once per discharge (for example at 15%), and again only after the
+  phone was charged. Say the level and that the phone needs charging.
+- SMS, or Telegram without a SIM, as for SOS, but without the 🆘 marker: it
+  must not sound the caregiver alarm.
+- Make it a setting (on by default?) and maybe a `#ACCU AAN/UIT` command.
