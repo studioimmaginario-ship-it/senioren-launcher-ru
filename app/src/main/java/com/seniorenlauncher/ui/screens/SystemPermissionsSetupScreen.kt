@@ -271,6 +271,8 @@ fun SystemPermissionsSetupScreen(
             }
         )
 
+        Spacer(Modifier.height(16.dp))
+
         PermissionRow(
             title = if (isSenior) i18n(R.string.s_6_altijd_aan_blijven) else i18n(R.string.batterij_optimalisatie_uit),
             description = if (isSenior) i18n(R.string.zodat_de_hulp_knop_en) else i18n(R.string.voorkomt_dat_android_de_app),
