@@ -85,7 +85,7 @@ object RemoteCommands {
     /** Every command that changes something on the phone: needs the PIN. */
     private val WITH_PIN = listOf(
         "#SPEAKER", "#WIFI", "#BT", "#BLUETOOTH", "#STIL", "#UPDATE_CHECK", "#LETTER", "#THEMA",
-        "#VERWIJDER_CONTACT", "#NOTIFICATIES_WEG", "#VEILIG", "#BLOKKEER", "#SCHERM_TIJD", "#SOS_NU",
+        "#VERWIJDER_CONTACT", "#NOTIFICATIES_WEG", "#VEILIG", "#BLOKKEER", "#SCHERM_TIJD", "#SOS_NU", "#SOS_BALK",
         "#RESTART", "#UPGRADE", "#VOLUME_MEDIA", "#RADIO_STOP", "#OPEN", "#WEKKER", "#MEDICIJN", "#VOORRAAD",
         "#AGENDA", "#BERICHT", "#CONTACT", "#HELDER", "#VOLUME", "#SLOT", "#PIN"
     )
@@ -170,6 +170,7 @@ object RemoteCommands {
                 cmdUpper.startsWith("#SCHERM_TIJD") -> results.add(processScreenTimeout(context, cmd))
                 cmdUpper.startsWith("#LAATSTE_OPROEP") -> results.add(processLastCall(context))
                 cmdUpper.startsWith("#SOS_NU") -> results.add(processForceSos(context))
+                cmdUpper.startsWith("#SOS_BALK") -> results.add(processSosBar(cmdUpper))
                 cmdUpper.startsWith("#RESTART") -> results.add(processRestart(context))
                 cmdUpper.startsWith("#AGENDA_VANDAAG") -> results.add(processAgendaToday(context))
                 cmdUpper.startsWith("#WEKKERS_LIJST") -> results.add(processAlarmsList())
@@ -366,6 +367,13 @@ object RemoteCommands {
         val turnOn = switchOn(command, false)
         LauncherApp.instance.settingsRepository.updateSettings { it.copy(scamProtectionEnabled = turnOn) }
         return switched("Anti-Scam", turnOn)
+    }
+
+    /** "#SOS_BALK OFF" hides the SOS bar on Home (the SOS tile then stays on Home), "#SOS_BALK ON" shows it. */
+    private suspend fun processSosBar(command: String): String {
+        val show = switchOn(command, true)
+        LauncherApp.instance.settingsRepository.setSosBarVisible(show)
+        return switched(i18n(R.string.rc_sos_bar), show)
     }
 
     private suspend fun processBlockNumber(body: String): String {

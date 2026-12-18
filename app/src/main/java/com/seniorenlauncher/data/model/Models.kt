@@ -42,9 +42,16 @@ data class AppSettings(
     val tidyOnScreenOff: Boolean = true,
     /** Apps the helper pinned: tidying never closes them. */
     val keepOpenApps: Set<String> = emptySet(),
-    /** The red SOS bar at the bottom of Home. The SOS tile, fall detection and #SOS_NU work without it. */
+    /** The red SOS bar at the bottom of Home. While it is hidden the SOS tile stays on Home ([visibleAppsWithSos]). */
     val sosBarVisible: Boolean = true
 )
+
+/** The id of the 🆘 tile on Home. */
+const val SOS_TILE_ID = "sos"
+
+/** Home always offers SOS: while the SOS bar is hidden, the 🆘 tile is kept on Home. */
+fun visibleAppsWithSos(apps: Set<String>, sosBarVisible: Boolean): Set<String> =
+    if (sosBarVisible) apps else apps + SOS_TILE_ID
 
 @Entity(tableName = "contacts")
 data class QuickContact(

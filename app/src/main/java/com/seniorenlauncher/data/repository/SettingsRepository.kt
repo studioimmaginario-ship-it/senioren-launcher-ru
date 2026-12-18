@@ -6,6 +6,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.seniorenlauncher.data.model.AppTheme
 import com.seniorenlauncher.data.model.AppSettings
 import com.seniorenlauncher.data.model.LayoutType
+import com.seniorenlauncher.data.model.visibleAppsWithSos
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -114,7 +115,7 @@ class SettingsRepository(private val context: Context) {
             prefs[CHARGING_REMINDER] = updated.chargingReminderEnabled
             prefs[SCAM_PROTECTION] = updated.scamProtectionEnabled
             prefs[SETTINGS_LOCKED] = updated.settingsLocked
-            prefs[VISIBLE_APPS] = updated.visibleApps.joinToString(",")
+            prefs[VISIBLE_APPS] = visibleAppsWithSos(updated.visibleApps, updated.sosBarVisible).joinToString(",")
             prefs[HAS_COMPLETED_SETUP] = updated.hasCompletedSetup
             prefs[PRIVACY_ACCEPTED] = updated.privacyAccepted
             if (updated.userPhoneNumber != null) prefs[USER_PHONE_NUMBER] = updated.userPhoneNumber
@@ -130,7 +131,11 @@ class SettingsRepository(private val context: Context) {
     }
 
     suspend fun setSosBarVisible(visible: Boolean) {
-        context.dataStore.edit { it[SOS_BAR_VISIBLE] = visible }
+        context.dataStore.edit { prefs ->
+            prefs[SOS_BAR_VISIBLE] = visible
+            // Hiding the bar puts the SOS tile (back) on Home, so there is always a way to ask for help.
+            if (!visible) prefs[VISIBLE_APPS] = visibleAppsWithSos(storedVisibleApps(prefs), false).joinToString(",")
+        }
     }
 
     suspend fun setTelegramPhotos(enabled: Boolean) {
@@ -327,8 +332,13 @@ class SettingsRepository(private val context: Context) {
     }
 
     suspend fun setVisibleApps(apps: Set<String>) {
-        context.dataStore.edit { it[VISIBLE_APPS] = apps.joinToString(",") }
+        context.dataStore.edit { prefs ->
+            prefs[VISIBLE_APPS] = visibleAppsWithSos(apps, prefs[SOS_BAR_VISIBLE] ?: true).joinToString(",")
+        }
     }
+
+    private fun storedVisibleApps(prefs: Preferences): Set<String> =
+        prefs[VISIBLE_APPS]?.split(",")?.filter { it.isNotEmpty() }?.toSet() ?: AppSettings().visibleApps
 
     suspend fun setAppOrder(order: List<String>) {
         context.dataStore.edit { it[APP_ORDER] = order.joinToString(",") }

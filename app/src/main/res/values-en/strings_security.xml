@@ -9,4 +9,8 @@
     <string name="pin_new">New PIN</string>
     <string name="pin_repeat">Repeat the new PIN</string>
     <string name="pin_mismatch">The two PINs were not the same. Choose the new PIN again.</string>
+    <string name="pin_weak">This PIN is too easy to guess. Choose another one.</string>
+    <string name="pin_same">This is the current PIN. Choose a different one.</string>
+    <string name="pin_factory_hint">No PIN has been chosen yet: enter the factory PIN 1234.</string>
+    <string name="pin_changed_nanny">Using the Senioren Launcher Nanny app? Enter the new PIN there too, under Helper PIN. Until then the Nanny\'s commands are refused.</string>
 </resources>

@@ -156,6 +156,9 @@ class SettingsViewModel : ViewModel() {
         viewModelScope.launch { repository.setPinCode(pin) }
     }
 
+    /** Saves the new PIN and returns once it is stored. */
+    suspend fun savePinCode(pin: String) = repository.setPinCode(pin)
+
     fun toggleTelegramCallsAll() {
         viewModelScope.launch { repository.setTelegramCallsAll(!settings.value.telegramCallsAll) }
     }

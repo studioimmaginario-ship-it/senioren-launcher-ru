@@ -9,4 +9,8 @@
     <string name="pin_new">Nieuwe PIN</string>
     <string name="pin_repeat">Herhaal de nieuwe PIN</string>
     <string name="pin_mismatch">De twee PIN-codes waren niet gelijk. Kies de nieuwe PIN opnieuw.</string>
+    <string name="pin_weak">Deze PIN is te makkelijk te raden. Kies een andere.</string>
+    <string name="pin_same">Dit is de huidige PIN. Kies een andere.</string>
+    <string name="pin_factory_hint">Er is nog geen PIN gekozen: voer de fabrieks-PIN 1234 in.</string>
+    <string name="pin_changed_nanny">Gebruikt u de app Senioren Launcher Nanny? Vul de nieuwe PIN daar ook in bij Beheerders-PIN. Tot dan worden de opdrachten van de Nanny geweigerd.</string>
 </resources>

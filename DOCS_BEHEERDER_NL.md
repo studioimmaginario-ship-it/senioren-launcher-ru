@@ -40,6 +40,7 @@ Om de telefoon op afstand te kunnen beheren, moet uw nummer herkend worden als e
 - **De installatiewizard vraagt om een pincode van 4 cijfers** (stappen voor de mantelzorger); overslaan kan niet. Op telefoons die met een oudere versie zijn ingesteld werkt `1234` tot er een pincode is gekozen, en tot dan worden sms-commando's die iets wijzigen geweigerd.
 - De pincode wordt alleen als gezouten hash bewaard. **Na 5 verkeerde pincodes** wacht het toetsenbord 30 seconden, daarna na elke volgende fout langer (tot 15 minuten).
 - **Vergrendelen:** het menu vraagt pas om de pincode nadat u onderaan *Instellingen* op **"Menu vergrendelen"** tikt.
+- **Op de telefoon wijzigen:** *Instellingen* → Systeem & beheer → **🔑 PIN wijzigen**: de huidige pincode (de fabriekspincode `1234` als er nog geen gekozen is), dan twee keer de nieuwe. Makkelijke pincodes (`0000`, `1234`, `4321`…) en de huidige pincode worden geweigerd. **Gebruikt u de Nanny-app, vul de nieuwe pincode daar dan ook in** (Instellingen → Beheerders-PIN), anders worden de opdrachten geweigerd.
 - **Op afstand wijzigen:** stuur vanaf een SOS-contact een SMS `#1234 #PIN 5678`: eerst de huidige pincode, dan de nieuwe (zie [COMMANDS_NL.md](COMMANDS_NL.md)).
 - **Pincode vergeten:** per sms herstellen kan niet meer (dan zou iedereen die uw nummer vervalst de telefoon kunnen overnemen). Wis de gegevens van de app of installeer hem opnieuw (alle instellingen worden gewist) en doorloop de installatiewizard opnieuw.
 
@@ -77,6 +78,8 @@ Telegram zit in de launcher ingebouwd, zodat de senior de Telegram-app niet hoef
 
 ### 🆘 SOS: zorgen dat hulp komt
 Als de senior op SOS drukt (of een val wordt gedetecteerd):
+0. **Aftellen:** de rode SOS-balk onderaan het startscherm en de 🆘-tegel doen hetzelfde: 5 seconden aftellen met piepjes (te annuleren), daarna het SOS-scherm met de voortgang en **"Ik ben veilig"**.
+   - **SOS-balk verbergen:** *Instellingen* → Veiligheid & noodhulp → **🆘 SOS-balk op het startscherm**. Handig als er altijd iemand in de buurt is en de balk per ongeluk wordt ingedrukt. Zolang de balk verborgen is, staat de 🆘-tegel op het startscherm en kan hij niet weg. Valdetectie en `#SOS_NU` blijven werken. Op afstand: `#1234 #SOS_BALK OFF` / `ON`.
 1. **Berichten:** elk SOS-contact krijgt een sms met de locatie. Contacten die de sms niet bereikt (geen simkaart, of versturen mislukt) krijgen hetzelfde bericht via **Telegram**. Op het scherm staat "Noodsignaal verstuurd: X per sms, Y via Telegram".
 2. **Bellen:** de telefoon belt de SOS-contacten om de beurt, op de luidspreker, tot iemand ongeveer 25 seconden met de senior praat (hooguit 3 rondes). Zonder simkaart zijn dat Telegram-oproepen. **"Ik ben veilig"** stopt het bellen.
 3. **Stille modus telt niet:** tijdens een noodgeval zet de telefoon stille modus en Niet storen uit en het volume van beltoon, gesprek en wekker op maximaal, zodat het terugbellen gehoord wordt. De oude instellingen komen terug na **"Ik ben veilig"** of na 30 minuten. Dat gebeurt ook als de senior een alarmnummer belt.

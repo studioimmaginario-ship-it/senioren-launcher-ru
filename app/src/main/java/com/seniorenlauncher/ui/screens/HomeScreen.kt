@@ -83,8 +83,10 @@ fun HomeScreen(onNavigate: (String) -> Unit, settingsVm: SettingsViewModel) {
                 total = ids.size,
                 onMoveEarlier = { settingsVm.moveApp(tileId, -1, ids) },
                 onMoveLater = { settingsVm.moveApp(tileId, 1, ids) },
-                // vaste tegels (instellingen, wifi, bluetooth) kunnen niet verwijderd worden
-                showMore = tileId != "settings" && tileId != "wifi" && tileId != "bluetooth",
+                // vaste tegels (instellingen, wifi, bluetooth) kunnen niet verwijderd worden;
+                // de SOS-tegel ook niet zolang de SOS-balk verborgen is
+                showMore = tileId != "settings" && tileId != "wifi" && tileId != "bluetooth" &&
+                    !(tileId == SOS_TILE_ID && !uiState.settings.sosBarVisible),
                 onMore = {
                     showTileOptionsFor = null
                     showAppPickerFor = tileId
@@ -142,8 +144,9 @@ fun HomeScreen(onNavigate: (String) -> Unit, settingsVm: SettingsViewModel) {
             onDismiss = { showSOSCountdown = false },
             onConfirm = {
                 showSOSCountdown = false
-                val intent = Intent(context, SOSService::class.java)
-                context.startForegroundService(intent)
+                SOSService.start(context)
+                // The SOS screen shows the progress and the "I'm safe" button.
+                onNavigate("sos")
             }
         )
     }
@@ -276,6 +279,8 @@ fun HomeScreenContent(
                             onClick = {
                                 when {
                                     app.id == "camera" -> AppLauncher.openSystemCamera(context)
+                                    // Same as the SOS bar: a 5-second countdown that can be cancelled
+                                    app.id == SOS_TILE_ID -> onSOSClick()
                                     app.id == "wifi" -> onWifiClick()
                                     app.id == "bluetooth" -> onBluetoothClick()
                                     app.id == "remote_support" -> onNavigate("remote_support")

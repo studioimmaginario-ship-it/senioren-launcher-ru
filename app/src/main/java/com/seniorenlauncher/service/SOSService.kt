@@ -60,6 +60,15 @@ class SOSService : Service() {
         /** Close the result screen. */
         fun clearStatus() { _status.value = SosStatus.Idle }
 
+        /** Starts the SOS chain; the status is "Sending" right away, so the SOS screen shows progress at once. */
+        fun start(context: Context) {
+            _status.value = SosStatus.Sending
+            ContextCompat.startForegroundService(context, Intent(context, SOSService::class.java))
+        }
+
+        /** An SOS is under way or has been sent and the senior has not said "I'm safe" yet. */
+        fun isActive(): Boolean = _status.value.let { it is SosStatus.Sending || it is SosStatus.Sent || it is SosStatus.AskStop }
+
         /** Put at the start of every SOS message so a caregiver's phone with this app can recognise it. */
         const val SOS_MARKER = "\uD83C\uDD98 "
 

@@ -21,5 +21,7 @@
     <string name="sos_keep_calling">BLIJF BELLEN</string>
     <string name="sos_false_alarm_msg">Vals alarm: het gaat goed met mij, er is geen hulp nodig.</string>
     <string name="set_sos_bar">🆘 SOS-balk op het startscherm</string>
-    <string name="set_sos_bar_hint">Zet uit als er altijd iemand in de buurt is. De SOS-tegel, valdetectie en #SOS_NU blijven werken.</string>
+    <string name="set_sos_bar_hint">Zet uit als er altijd iemand in de buurt is. De SOS-tegel blijft dan op het startscherm staan; valdetectie en #SOS_NU blijven werken.</string>
+    <string name="set_sos_tile_kept">De SOS-tegel blijft op het startscherm zolang de SOS-balk verborgen is.</string>
+    <string name="sos_tap_button">Tik op de knop. U hebt dan 5 seconden om te annuleren.</string>
 </resources>

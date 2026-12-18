@@ -21,5 +21,7 @@
     <string name="sos_keep_calling">ARAMAYA DEVAM ET</string>
     <string name="sos_false_alarm_msg">Yanlış alarm: İyiyim, yardıma gerek yok.</string>
     <string name="set_sos_bar">🆘 Ana ekranda SOS çubuğu</string>
-    <string name="set_sos_bar_hint">Yakında her zaman biri varsa kapatın. SOS kutucuğu, düşme algılama ve #SOS_NU çalışmaya devam eder.</string>
+    <string name="set_sos_bar_hint">Yakında her zaman biri varsa kapatın. SOS kutucuğu o zaman ana ekranda kalır; düşme algılama ve #SOS_NU çalışmaya devam eder.</string>
+    <string name="set_sos_tile_kept">SOS çubuğu gizliyken SOS kutucuğu ana ekranda kalır.</string>
+    <string name="sos_tap_button">Düğmeye dokunun. Ardından iptal etmek için 5 saniyeniz olur.</string>
 </resources>

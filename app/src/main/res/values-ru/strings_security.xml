@@ -9,4 +9,8 @@
     <string name="pin_new">Новый PIN</string>
     <string name="pin_repeat">Повторите новый PIN</string>
     <string name="pin_mismatch">PIN-коды не совпали. Выберите новый PIN ещё раз.</string>
+    <string name="pin_weak">Этот PIN слишком легко угадать. Выберите другой.</string>
+    <string name="pin_same">Это текущий PIN. Выберите другой.</string>
+    <string name="pin_factory_hint">PIN ещё не выбран: введите заводской PIN 1234.</string>
+    <string name="pin_changed_nanny">Пользуетесь приложением Senioren Launcher Nanny? Введите новый PIN и там, в пункте «PIN помощника». До этого команды из Nanny будут отклоняться.</string>
 </resources>
