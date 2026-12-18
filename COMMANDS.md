@@ -58,6 +58,7 @@ From version 1.5, every command also works under an English or a French name; th
 | `#BLOKKEER` | `#BLOCK` | `#BLOQUER` |
 | `#SCHERM_TIJD` | `#SCREEN_TIMEOUT` | `#DÉLAI_ÉCRAN` |
 | `#SOS_NU` | `#SOS_NOW` | `#SOS_MAINTENANT` |
+| `#SOS_BALK` | `#SOS_BAR` | `#BARRE_SOS` |
 | `#RESTART` | `#RESTART` | `#REDÉMARRER` |
 | `#RADIO_STOP` | `#RADIO_STOP` | `#ARRÊT_RADIO` |
 | `#OPEN` | `#OPEN` | `#OUVRIR` |
@@ -79,6 +80,7 @@ Crucial for the senior's safety and immediate assistance.
 |:---|:---|:---|
 | **`#WAAR`** | Sends back a Google Maps link with the current GPS location. | Use this if the senior is lost or the phone is missing. |
 | **`#SOS_NU`** | Directly starts the full emergency procedure (SMS + calling all SOS contacts). | Acute emergency where the senior cannot press the button. |
+| **`#SOS_BALK [ON/OFF]`** | Shows or hides the red SOS bar at the bottom of the home screen. While it is hidden, the 🆘 tile stays on the home screen. | Someone is always nearby and the bar gets pressed by accident. |
 | **`#PING`** | Shows a large "ARE YOU OKAY?" button on the screen. | For a quick wellness check without disturbing them with a call. |
 | **`#BEL_TERUG`** | Makes the senior's phone call your number immediately. | If the senior doesn't know how to call or is in panic. |
 | **`#SPEAKER`** | Forces the loudspeaker ON for the next incoming call. | If the senior has trouble hearing the phone or holding it. |
@@ -92,8 +94,8 @@ Restore settings the senior may have changed by accident.
 
 | Command | Action | Situation |
 |:---|:---|:---|
-| **`#WIFI ON/OFF`** | Enables or disables the WiFi receiver. | If WiFi was accidentally turned off. |
-| **`#BT ON/OFF`** | Enables or disables Bluetooth. | Useful for hearing aid connectivity. |
+| **`#WIFI ON/OFF`** | Enables or disables the WiFi receiver. Android 10+ does not let apps do this: the reply then says so. | If WiFi was accidentally turned off. |
+| **`#BT ON/OFF`** | Enables or disables Bluetooth. Android 13+ does not let apps do this: the reply then says so. | Useful for hearing aid connectivity. |
 | **`#STIL ON/OFF`** | Enables or disables "Do Not Disturb" (Silent Mode). | If the senior doesn't hear calls. |
 | **`#VOLUME [0-10]`**| Sets ringtone volume (scale 0-10). *Example: `#VOLUME 10`* | If the senior repeatedly misses calls. |
 | **`#VOLUME_MEDIA [0-10]`**| Sets music/radio volume. *Example: `#VOLUME_MEDIA 5`* | Remote volume adjustment for entertainment. |

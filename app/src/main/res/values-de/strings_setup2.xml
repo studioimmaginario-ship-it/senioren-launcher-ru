@@ -6,6 +6,10 @@
     <string name="setup_notif_desc">Schalten Sie Benachrichtigungen für Senior Launcher ein. Nötig für eingehende Anrufe, Medikamentenwecker und SOS.</string>
     <string name="adv_app_info">App-Info von Senior Launcher</string>
     <string name="adv_android_settings">Android-Einstellungen öffnen</string>
+    <string name="adv_device_owner">%1$s öffnen</string>
+    <string name="adv_device_owner_hint">Diese App verwaltet das Telefon als Geräteeigentümer (Device Owner).</string>
+    <string name="adv_device_owner_none">Geräteeigentümer-App öffnen</string>
+    <string name="adv_device_owner_none_hint">Auf diesem Telefon ist keine Geräteeigentümer-App (wie OwnDroid) eingerichtet.</string>
     <string name="adv_back">Zurück</string>
     <string name="setup_same_app_note">Beide Tasten richten dieselbe App auf diesem Telefon ein; nur die Schritte sind anders. Für das eigene Telefon der Betreuungsperson gibt es eine eigene App: Senioren Launcher Nanny.</string>
 </resources>

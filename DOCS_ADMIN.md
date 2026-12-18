@@ -20,7 +20,7 @@ Welcome to the Senioren Launcher. This guide is meant for family members, caregi
 
 > **Tip:** every setup screen scrolls and scales to the screen, and the *Next* button stays at the bottom, above the navigation buttons, also at the largest text size.
 >
-> **Check later:** *Settings* → System → **Advanced Settings** shows the same rows with their current state (green = OK), plus shortcuts to the launcher's App info and the Android settings. A missing Xiaomi permission is also shown at the top of *Settings* → Calls.
+> **Check later:** *Settings* → System → **Advanced Settings** shows the same rows with their current state (green = OK), plus shortcuts to the launcher's App info and the Android settings. Below them, a row opens the phone's device-owner app (such as OwnDroid, which can block changes to Wi-Fi or installing apps); it is greyed out when the phone has none. A missing Xiaomi permission is also shown at the top of *Settings* → Calls.
 
 ---
 
@@ -49,6 +49,7 @@ To manage the phone remotely, your number must be recognised as an authorised SO
 - **The setup wizard asks for a 4-digit PIN** (caregiver steps); it can't be skipped. On phones set up with an older version, `1234` works until a PIN is chosen, and SMS commands that change something are refused until then.
 - The PIN is stored only as a salted hash. **After 5 wrong PINs** the keypad waits 30 seconds, then longer after each further wrong try (up to 15 minutes).
 - **Locking:** the menu only asks for the PIN after you tap **"Lock menu"** at the bottom of *Settings*.
+- **Changing it on the phone:** *Settings* → System & management → **🔑 Change PIN**: the current PIN (the factory PIN `1234` if none was chosen yet), then the new PIN twice. Easy PINs (`0000`, `1234`, `4321`…) and the current PIN are refused. **If you use the Nanny app, enter the new PIN there too** (Settings → Helper PIN), or its commands are refused. All SOS contacts get a 🔐 message that the PIN was changed (without the PIN); the Nanny app then shows a notification and marks its PIN as out of date.
 - **Changing it remotely:** send an SMS `#1234 #PIN 5678` from an SOS contact: the current PIN first, then the new one (see [COMMANDS.md](COMMANDS.md)).
 - **Forgotten PIN:** it can't be reset by SMS any more (that would let anyone faking your number take over). Clear the app's data or reinstall it (this clears all settings) and run the setup wizard again.
 
@@ -83,7 +84,9 @@ The launcher has Telegram built in, so the senior doesn't need to learn the Tele
 
 ### 🆘 SOS: making sure help comes
 When the senior presses SOS (or a fall is detected):
-1. **Messages:** every SOS contact gets an SMS with the location. Contacts the SMS can't reach (no SIM card, or the SMS failed) get the same message over **Telegram**. The screen shows "Alarm sent: X by SMS, Y by Telegram".
+0. **Countdown:** the red SOS bar at the bottom of Home and the 🆘 tile do the same thing: a 5-second countdown with beeps that can be cancelled, then the SOS screen with the progress and **"I'm safe"**.
+   - **Hiding the SOS bar:** *Settings* → Safety & emergency help → **🆘 SOS bar on the home screen**. Useful when someone is always nearby and the bar gets pressed by accident. While the bar is hidden, the 🆘 tile is put on Home and can't be removed. Fall detection and `#SOS_NU` keep working. Remotely: `#1234 #SOS_BALK OFF` / `ON`.
+1. **Messages:** every SOS contact gets an SMS with the location. The phone looks for its location for at most 10 seconds; without a fix by then it sends the last known location if it is at most 15 minutes old, otherwise the message goes without a map link. Contacts the SMS can't reach (no SIM card, or the SMS failed) get the same message over **Telegram**. The screen shows "Alarm sent: X by SMS, Y by Telegram".
 2. **Calls:** the phone calls the SOS contacts one after another, on the speaker, until someone talks with the senior for about 25 seconds (at most 3 rounds). Without a SIM card these are Telegram calls. Tapping **"I'm safe"** stops it.
 3. **Silent mode is ignored:** during an emergency the phone switches off silent mode and Do Not Disturb and sets ring, call and alarm volume to maximum, so the call-back is heard. The old settings come back after **"I'm safe"** or after 30 minutes. This also happens when the senior dials an emergency number.
 4. **If nothing got through** (no SIM, no internet, no SOS contacts…), a red screen says **"HELP IS NOT COMING"** with the reason and a big button to call **112/911**, which works even without a SIM card.
@@ -98,6 +101,9 @@ When the senior presses SOS (or a fall is detected):
 ### 🔔 Notifications and the back button
 - **"Clear all"** in the notifications screen also marks chats in Telegram, WhatsApp and similar apps as read, so they don't come back immediately.
 - The **back arrow** at the top of every screen goes straight to the home screen.
+- **Back button / gesture:** goes one screen back. On the senior's phone (Senioren Launcher is the Home app), Back on the home screen goes to page 1 and then does nothing, so the senior can't leave the launcher by accident. On a helper's phone it closes the app as usual.
+- **Home button:** always returns to the home screen, page 1, also from inside the launcher (except during an SOS or a ringing call).
+- **Setup wizard:** Back goes to the previous step.
 
 ### 🧹 Tidy up
 *Settings* → **Tidy up** (also a setup step): after the screen has been off for 10 minutes, the launcher returns to the home screen and closes apps the senior no longer uses. Apps that play sound, navigate or are in a call stay open, as do the most-used apps and the apps you choose under **"Apps to keep open"**.
@@ -131,8 +137,8 @@ Send an SMS to the senior with one of the following codes. The app reacts immedi
 | | `#ALARM [text]` | Trigger a loud alarm with a message. |
 | **Settings** | `#VOLUME [1-15]` | Adjust the ringtone volume (e.g. `#VOLUME 15`). |
 | | `#HELDER [1-100]` | Adjust the screen brightness. |
-| | `#WIFI AAN` / `#WIFI UIT` | Manage the internet connection. |
-| | `#STIL AAN` / `#STIL UIT` | Switch silent mode (Do Not Disturb). |
+| | `#WIFI AAN` / `#WIFI UIT` | Manage the internet connection. Android 10 and later does not let apps switch Wi-Fi: the reply then says so. |
+| | `#STIL AAN` / `#STIL UIT` | Switch silent mode (Do Not Disturb). Needs Do Not Disturb access for the launcher, otherwise the reply says it is missing. |
 | **Management** | `#PRIVACY` | Receive an overview of the privacy settings. |
 | | `#UPGRADE` | Install the newest version now (PIN needed); you get a reply when it is done. `#UPDATE_CHECK` does the same. Commands also work as a Telegram message; see [COMMANDS.md](COMMANDS.md). |
 | | `#RESTART` | Restart the launcher app. |

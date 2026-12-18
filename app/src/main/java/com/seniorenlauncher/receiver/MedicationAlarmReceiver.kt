@@ -17,6 +17,7 @@ import com.seniorenlauncher.MainActivity
 import com.seniorenlauncher.data.model.Medication
 import com.seniorenlauncher.data.model.MedicationLog
 import com.seniorenlauncher.util.MedicationAlarmScheduler
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -32,25 +33,36 @@ class MedicationAlarmReceiver : BroadcastReceiver() {
 
         if (medicationId == -1L) return
 
+        // Keep the broadcast (and so the process) alive until the reminder is shown: when the app was not
+        // running, Android may otherwise stop it as soon as onReceive returns, and the reminder is lost.
+        val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
-            val dao = LauncherApp.instance.database.medicationDao()
-            val med = dao.getById(medicationId) ?: return@launch
+            try {
+                val dao = LauncherApp.instance.database.medicationDao()
+                val med = dao.getById(medicationId) ?: return@launch
 
-            if (isEscalation) {
-                handleEscalation(ctx, med)
-                return@launch
+                if (isEscalation) {
+                    handleEscalation(ctx, med)
+                    return@launch
+                }
+
+                if (isSnooze && !med.isPending) return@launch
+
+                if (!isSnooze) {
+                    dao.update(med.copy(isPending = true))
+                    MedicationAlarmScheduler.scheduleAlarms(ctx, med)
+                    // Plan de escalatie over 1 uur
+                    scheduleEscalation(ctx, med)
+                }
+
+                showFullScreenNotification(ctx, med, label)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("MedReceiver", "medication reminder $medicationId failed", e)
+            } finally {
+                pendingResult.finish()
             }
-
-            if (isSnooze && !med.isPending) return@launch
-
-            if (!isSnooze) {
-                dao.update(med.copy(isPending = true))
-                MedicationAlarmScheduler.scheduleAlarms(ctx, med)
-                // Plan de escalatie over 1 uur
-                scheduleEscalation(ctx, med)
-            }
-
-            showFullScreenNotification(ctx, med, label)
         }
     }
 

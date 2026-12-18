@@ -104,8 +104,10 @@ class MainActivity : ComponentActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                // Predictive Back support: do not intercept if there's no custom UI showing
-                if (alarmTriggered.value == null) {
+                // Predictive Back support: do not intercept if there's no custom UI showing.
+                // As the Home app, Back on the root screen does nothing: closing the launcher would show
+                // the phone's previous home screen (e.g. MIUI's) and the senior is out of the launcher.
+                if (alarmTriggered.value == null && !com.seniorenlauncher.util.AppLauncher.isDefaultHome(this@MainActivity)) {
                     isEnabled = false
                     onBackPressedDispatcher.onBackPressed()
                     isEnabled = true
@@ -287,6 +289,8 @@ class MainActivity : ComponentActivity() {
             setupLockscreenBypass()
         }
         handleIntent(intent)
+        // Home button (also when coming back from another app): the home screen, page 1.
+        if (com.seniorenlauncher.util.HomeButton.isHomePress(intent)) com.seniorenlauncher.util.HomeButton.pressed()
     }
 
     private fun handleIntent(intent: Intent?) {

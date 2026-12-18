@@ -554,7 +554,6 @@
     <string name="neem_nu_in">Take now: %1$s (%2$s)</string>
     <string name="valdetectie_actief">Fall detection active</string>
     <string name="sos_alarm_actief">SOS ALARM ACTIVE</string>
-    <string name="uw_locatie_is_verzonden_en">Your location has been sent and help is being called.</string>
     <string name="sionro_noodgeval_ik_heb_direct">Sionro EMERGENCY! I need help immediately. Location: %1$s</string>
     <string name="sionro_noodgeval_ik_heb_direct_2">Sionro EMERGENCY! I need help immediately. Could not determine exact location.</string>
     <string name="stappenteller_actief">Step counter active</string>

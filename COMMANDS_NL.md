@@ -80,6 +80,7 @@ Vanaf versie 1.5 werkt elk commando ook onder een Engelse of Franse naam; de oor
 | `#BLOKKEER` | `#BLOCK` | `#BLOQUER` |
 | `#SCHERM_TIJD` | `#SCREEN_TIMEOUT` | `#DÉLAI_ÉCRAN` |
 | `#SOS_NU` | `#SOS_NOW` | `#SOS_MAINTENANT` |
+| `#SOS_BALK` | `#SOS_BAR` | `#BARRE_SOS` |
 | `#RESTART` | `#RESTART` | `#REDÉMARRER` |
 | `#RADIO_STOP` | `#RADIO_STOP` | `#ARRÊT_RADIO` |
 | `#OPEN` | `#OPEN` | `#OUVRIR` |
@@ -101,6 +102,7 @@ Cruciaal voor de directe veiligheid en hulpverlening.
 |:---|:---|
 | **`#WAAR`** | Vraagt de GPS-locatie op. U krijgt een Google Maps link terug. |
 | **`#SOS_NU`** | Start direct de volledige noodprocedure (alle SOS-contacten worden gebeld). |
+| **`#SOS_BALK [ON/OFF]`** | Toont of verbergt de rode SOS-balk onderaan het startscherm. Zolang hij verborgen is, blijft de 🆘-tegel op het startscherm. |
 | **`#PING`** | Toont een grote melding: "ALLES GOED?" op het scherm. De senior kan op "Begrepen" tikken. |
 | **`#BEL_TERUG`** | Laat de telefoon van de senior direct naar uw nummer bellen. |
 | **`#SPEAKER`** | Forceert de luidspreker aan voor het eerstvolgende telefoongesprek. |
@@ -114,8 +116,8 @@ Herstel instellingen of pas het toestel aan op afstand.
 
 | Commando | Uitleg & Voorbeeld |
 |:---|:---|
-| **`#WIFI AAN/UIT`** | Schakelt WiFi in of uit. |
-| **`#BT AAN/UIT`** | Schakelt Bluetooth in of uit (voor gehoorapparaten). |
+| **`#WIFI AAN/UIT`** | Schakelt WiFi in of uit. Android 10+ laat apps dat niet doen: het antwoord zegt dat dan. |
+| **`#BT AAN/UIT`** | Schakelt Bluetooth in of uit (voor gehoorapparaten). Android 13+ laat apps dat niet doen: het antwoord zegt dat dan. |
 | **`#STIL AAN/UIT`** | Schakelt de stille modus (Niet Storen) in of uit. |
 | **`#VOLUME [0-10]`** | Zet het belvolume op een schaal van 0 tot 10. *Voorbeeld: `#VOLUME 8`* |
 | **`#VOLUME_MEDIA [0-10]`** | Zet het volume voor muziek/radio. *Voorbeeld: `#VOLUME_MEDIA 5`* |

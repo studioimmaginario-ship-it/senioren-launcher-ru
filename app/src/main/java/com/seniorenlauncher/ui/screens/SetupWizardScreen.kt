@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.activity.compose.BackHandler
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -80,6 +81,21 @@ private fun WizardFrame(content: @Composable () -> Unit) {
     }
 }
 
+/** The caregiver steps end with handing the phone over to the senior. */
+private const val CAREGIVER_LAST_STEP = 8
+
+/**
+ * The senior step before [step], or null when Back leaves the senior steps (to the handover, or to the role
+ * choice when the senior started without a caregiver: [seniorDirect]). Steps 2 and 3 are only in the direct flow.
+ */
+internal fun seniorStepBefore(step: Int, seniorDirect: Boolean): Int? = when (step) {
+    1 -> null
+    2 -> 1
+    3 -> 2
+    5 -> if (seniorDirect) 3 else 1
+    else -> step - 1
+}
+
 @Composable
 private fun SetupWizardContent(
     onFinished: () -> Unit,
@@ -110,6 +126,22 @@ private fun SetupWizardContent(
         return
     }
 
+    // Back goes one step back. (Once the launcher is the Home app, Back would otherwise do nothing here.)
+    BackHandler(enabled = flow != WizardSetupFlow.NONE) {
+        when (flow) {
+            WizardSetupFlow.CAREGIVER -> if (caregiverStep > 1) caregiverStep-- else flow = WizardSetupFlow.NONE
+            WizardSetupFlow.SENIOR -> {
+                val before = seniorStepBefore(seniorStep, seniorDirect)
+                when {
+                    before != null -> seniorStep = before
+                    seniorDirect -> flow = WizardSetupFlow.NONE
+                    else -> { flow = WizardSetupFlow.CAREGIVER; caregiverStep = CAREGIVER_LAST_STEP }
+                }
+            }
+            WizardSetupFlow.NONE -> {}
+        }
+    }
+
     when (flow) {
         WizardSetupFlow.NONE -> {
             FlowSelectionScreen(onFlowSelected = {
@@ -127,7 +159,7 @@ private fun SetupWizardContent(
                 5 -> SosSetupScreen(onNext = { caregiverStep = 6 }, settingsVm = settingsVm)
                 6 -> FallDetectionSetupScreen(onNext = { caregiverStep = 7 }, settingsVm = settingsVm)
                 7 -> SecuritySetupScreen(onNext = { caregiverStep = 8 }, settingsVm = settingsVm)
-                8 -> HandoverScreen(onNext = {
+                CAREGIVER_LAST_STEP -> HandoverScreen(onNext = {
                     flow = WizardSetupFlow.SENIOR
                     seniorStep = 1
                 })

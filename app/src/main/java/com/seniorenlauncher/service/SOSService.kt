@@ -17,7 +17,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
-import com.google.android.gms.tasks.Task
+import com.google.android.gms.tasks.CancellationTokenSource
 import com.seniorenlauncher.LauncherApp
 import com.seniorenlauncher.data.model.QuickContact
 import android.app.Activity
@@ -36,9 +36,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
-import kotlin.coroutines.suspendCoroutine
+import kotlinx.coroutines.tasks.await
 
 /** Where the last SOS stands, for the UI. */
 sealed interface SosStatus {
@@ -60,6 +58,15 @@ class SOSService : Service() {
         /** Close the result screen. */
         fun clearStatus() { _status.value = SosStatus.Idle }
 
+        /** Starts the SOS chain; the status is "Sending" right away, so the SOS screen shows progress at once. */
+        fun start(context: Context) {
+            _status.value = SosStatus.Sending
+            ContextCompat.startForegroundService(context, Intent(context, SOSService::class.java))
+        }
+
+        /** An SOS is under way or has been sent and the senior has not said "I'm safe" yet. */
+        fun isActive(): Boolean = _status.value.let { it is SosStatus.Sending || it is SosStatus.Sent || it is SosStatus.AskStop }
+
         /** Put at the start of every SOS message so a caregiver's phone with this app can recognise it. */
         const val SOS_MARKER = "\uD83C\uDD98 "
 
@@ -67,6 +74,10 @@ class SOSService : Service() {
         private const val TALKED_SECONDS = 10L
         /** How long "Stop calling for help?" waits before calling on. */
         const val ASK_SECONDS = 15
+        /** The longest the messages wait for a fresh location fix. */
+        private const val LOCATION_WAIT_MS = 10_000L
+        /** Without a fresh fix in time, a last known location up to this old is still sent. */
+        private const val LAST_LOCATION_MAX_AGE_MS = 15 * 60_000L
 
         @Volatile private var stopCalls = false
         @Volatile private var askDecision: CompletableDeferred<Boolean>? = null
@@ -113,24 +124,17 @@ class SOSService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // Nothing is sent yet: don't say "your location has been sent" before it was.
         val notification = NotificationCompat.Builder(this, LauncherApp.CH_SOS)
             .setContentTitle(i18n(R.string.sos_alarm_actief))
-            .setContentText(i18n(R.string.uw_locatie_is_verzonden_en))
+            .setContentText(i18n(R.string.sos_sending))
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .build()
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            startForeground(
-                1001, 
-                notification, 
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION or ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
-            )
-        } else {
-            startForeground(1001, notification)
-        }
+        startInForeground(notification)
 
         scope.launch {
             try {
@@ -162,9 +166,11 @@ class SOSService : Service() {
             return
         }
 
-        // 1. Locatie ophalen
+        // 1. Locatie ophalen (bounded: the messages must not wait for a GPS fix indoors)
         val location = try {
             getLocation()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.e(tag, "Fout bij ophalen locatie", e)
             null
@@ -401,31 +407,66 @@ class SOSService : Service() {
         }
     }
 
-    private suspend fun <T> Task<T>.awaitTask(): T = suspendCoroutine { cont ->
-        addOnCompleteListener { task ->
-            if (task.isSuccessful) {
-                cont.resume(task.result)
-            } else {
-                cont.resumeWithException(task.exception ?: Exception("Task failed"))
+    /**
+     * Android 14+ refuses a "location" foreground service (SecurityException) when location access is not
+     * granted, or not usable right now (SOS started while the app is in the background, e.g. by fall
+     * detection or #SOS_NU). The SOS must run anyway: fall back to "special use" only.
+     */
+    private fun startInForeground(notification: android.app.Notification) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startForeground(1001, notification)
+            return
+        }
+        val specialUse = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+        if (hasLocationPermission()) {
+            try {
+                startForeground(1001, notification, specialUse or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+                return
+            } catch (e: SecurityException) {
+                Log.w(tag, "location foreground service refused, SOS goes on without it", e)
             }
+        } else Log.w(tag, "no location permission: SOS without location")
+        try {
+            startForeground(1001, notification, specialUse)
+        } catch (e: Exception) {
+            // Still try to send the messages: Android may stop the service later, but not before trying.
+            Log.e(tag, "foreground service refused", e)
         }
     }
 
-    private suspend fun getLocation(): Location? {
-        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            return null
-        }
+    private fun hasLocationPermission(): Boolean =
+        ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+            ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
 
-        val fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
-        return try {
-            val lastLocation = fusedLocationClient.lastLocation.awaitTask()
-            if (lastLocation != null && (System.currentTimeMillis() - lastLocation.time) < 60000) {
-                lastLocation
-            } else {
-                fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null).awaitTask()
+    /**
+     * A fresh fix, waited for at most [LOCATION_WAIT_MS]; without one in time, the last known location if it
+     * is recent enough ([LAST_LOCATION_MAX_AGE_MS]); otherwise null (the message goes out without a map link).
+     */
+    private suspend fun getLocation(): Location? {
+        if (!hasLocationPermission()) return null
+        val client = LocationServices.getFusedLocationProviderClient(this)
+        val last = try { client.lastLocation.await() } catch (e: SecurityException) { null }
+        val lastAge = last?.let { System.currentTimeMillis() - it.time } ?: Long.MAX_VALUE
+        if (last != null && lastAge < 60_000) return last
+        val cancel = CancellationTokenSource()
+        val fresh = try {
+            withTimeoutOrNull(LOCATION_WAIT_MS) {
+                client.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, cancel.token).await(cancel)
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            Log.e(tag, "Fout in getLocation", e)
+            Log.w(tag, "current location failed", e)
+            null
+        } finally {
+            cancel.cancel()
+        }
+        if (fresh != null) return fresh
+        return if (last != null && lastAge < LAST_LOCATION_MAX_AGE_MS) {
+            Log.w(tag, "no fresh location in ${LOCATION_WAIT_MS / 1000} s, using one ${lastAge / 60_000} min old")
+            last
+        } else {
+            Log.w(tag, "no location in ${LOCATION_WAIT_MS / 1000} s: SOS without a map link")
             null
         }
     }

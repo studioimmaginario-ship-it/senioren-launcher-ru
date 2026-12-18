@@ -53,6 +53,7 @@ import com.seniorenlauncher.LauncherApp
 import com.seniorenlauncher.data.model.QuickContact
 import com.seniorenlauncher.service.SOSService
 import com.seniorenlauncher.ui.components.ScreenHeader
+import com.seniorenlauncher.ui.screens.home.SOSCountdownDialog
 import kotlinx.coroutines.delay
 
 @Composable
@@ -86,9 +87,21 @@ fun SOSScreen(onBack: () -> Unit) {
 
     val sosContacts = if (isDemoMode) dummySosContacts else realSosContacts
 
-    var isHolding by remember { mutableStateOf(false) }
-    var holdProgress by remember { mutableStateOf(0f) }
-    var sosTriggered by remember { mutableStateOf(false) }
+    // Reached after the countdown on Home (SOS bar or tile): the SOS is already under way.
+    var sosTriggered by remember { mutableStateOf(SOSService.isActive()) }
+    var showCountdown by remember { mutableStateOf(false) }
+
+    if (showCountdown) {
+        SOSCountdownDialog(
+            onDismiss = { showCountdown = false },
+            onConfirm = {
+                showCountdown = false
+                sosTriggered = true
+                if (!isDemoMode) triggerSOS(context)
+                else Toast.makeText(context, i18n(R.string.demo_mode_sos_geactiveerd), Toast.LENGTH_SHORT).show()
+            }
+        )
+    }
 
     // Check permissions and GPS status
     var hasLocationPermission by remember { mutableStateOf(
@@ -115,25 +128,6 @@ fun SOSScreen(onBack: () -> Unit) {
                 isGpsEnabled = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
                 delay(2000)
             }
-        }
-    }
-
-    LaunchedEffect(isHolding) {
-        if (isHolding) {
-            val startTime = System.currentTimeMillis()
-            val duration = 3000f
-            while (isHolding && holdProgress < 1f) {
-                val elapsed = System.currentTimeMillis() - startTime
-                holdProgress = (elapsed / duration).coerceAtMost(1f)
-                delay(16)
-            }
-            if (holdProgress >= 1f) {
-                sosTriggered = true
-                if (!isDemoMode) triggerSOS(context)
-                else Toast.makeText(context, i18n(R.string.demo_mode_sos_geactiveerd), Toast.LENGTH_SHORT).show()
-            }
-        } else {
-            holdProgress = 0f
         }
     }
 
@@ -244,7 +238,7 @@ fun SOSScreen(onBack: () -> Unit) {
                     }
 
                     Text(
-                        i18n(R.string.hou_de_knop_3_seconden),
+                        i18n(R.string.sos_tap_button),
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Black,
                         textAlign = TextAlign.Center,
@@ -254,18 +248,8 @@ fun SOSScreen(onBack: () -> Unit) {
                     )
                     
                     Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 20.dp)) {
-                        CircularProgressIndicator(
-                            progress = { holdProgress },
-                            modifier = Modifier.size(300.dp),
-                            color = Color(0xFFEF4444),
-                            strokeWidth = 14.dp,
-                            trackColor = Color.White.copy(alpha = 0.1f),
-                            strokeCap = StrokeCap.Round
-                        )
-                        
                         val interactionSource = remember { MutableInteractionSource() }
                         val isPressed by interactionSource.collectIsPressedAsState()
-                        LaunchedEffect(isPressed) { isHolding = isPressed }
                         
                         val scale by animateFloatAsState(
                             if (isPressed) 0.88f else 1f, 
@@ -284,7 +268,7 @@ fun SOSScreen(onBack: () -> Unit) {
                                     )
                                 )
                                 .border(8.dp, Color.White.copy(alpha = 0.2f), CircleShape)
-                                .clickable(interactionSource = interactionSource, indication = null) {},
+                                .clickable(interactionSource = interactionSource, indication = null) { showCountdown = true },
                             contentAlignment = Alignment.Center
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -445,6 +429,5 @@ fun SOSActiveUI(onBack: () -> Unit) {
 }
 
 fun triggerSOS(context: Context) {
-    val intent = Intent(context, SOSService::class.java)
-    context.startForegroundService(intent)
+    SOSService.start(context)
 }

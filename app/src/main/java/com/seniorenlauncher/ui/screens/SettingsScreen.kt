@@ -31,6 +31,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import kotlinx.coroutines.delay
 import com.seniorenlauncher.data.model.*
 import com.seniorenlauncher.ui.components.ScreenHeader
 import com.seniorenlauncher.util.UpdateManager
@@ -63,7 +66,9 @@ fun SettingsScreen(vm: SettingsViewModel, onNavigate: (String) -> Unit, onBack: 
         onToggleTelegramPhotos = { vm.toggleTelegramPhotos() },
         onToggleAutoAnswerStarred = { vm.toggleAutoAnswerStarred() },
         onToggleTidy = { vm.toggleTidy() },
-        onSetKeepOpenApps = { vm.setKeepOpenApps(it) }
+        onSetKeepOpenApps = { vm.setKeepOpenApps(it) },
+        onToggleSosBar = { vm.toggleSosBar() },
+        onSetPin = { vm.savePinCode(it) }
     )
 }
 
@@ -91,7 +96,9 @@ fun SettingsScreenContent(
     onToggleTelegramPhotos: () -> Unit = {},
     onToggleAutoAnswerStarred: () -> Unit = {},
     onToggleTidy: () -> Unit = {},
-    onSetKeepOpenApps: (Set<String>) -> Unit = {}
+    onSetKeepOpenApps: (Set<String>) -> Unit = {},
+    onToggleSosBar: () -> Unit = {},
+    onSetPin: suspend (String) -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -100,7 +107,49 @@ fun SettingsScreenContent(
     var showPinScreen by remember { mutableStateOf(false) }
     var enteredPin by remember { mutableStateOf("") }
     var pinMessage by remember { mutableStateOf<String?>(null) }
-    
+    var pinChange by remember { mutableStateOf<PinChange?>(null) }
+    var pinChangedDone by remember { mutableStateOf(false) }
+
+    // Too many wrong PINs: the keypad shows the seconds left and clears the message when the wait is over.
+    var lockedUntil by remember { mutableLongStateOf(0L) }
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(lockedUntil) {
+        while (true) {
+            now = System.currentTimeMillis()
+            if (now >= lockedUntil) break
+            delay(1000)
+        }
+    }
+    val lockSeconds = ((lockedUntil - now + 999) / 1000).toInt()
+    val lockMessage = if (lockSeconds > 0) i18n(R.string.pin_locked_wait, lockSeconds) else null
+
+    /** Checks a typed PIN; [onOk] runs when it is right, otherwise the keypad says why not. */
+    fun verifyTyped(typed: String, onOk: () -> Unit) {
+        scope.launch {
+            when (val r = onVerifyPin(typed)) {
+                SettingsRepository.PinCheck.Ok -> { pinMessage = null; onOk() }
+                SettingsRepository.PinCheck.Wrong -> pinMessage = i18n(R.string.rc_pin_wrong)
+                is SettingsRepository.PinCheck.Locked -> {
+                    pinMessage = null
+                    lockedUntil = System.currentTimeMillis() + r.seconds * 1000L
+                }
+            }
+            enteredPin = ""
+        }
+    }
+
+    /** One key of the PIN keypad; [onComplete] gets the 4 digits. */
+    fun pinKey(key: String, onComplete: (String) -> Unit) {
+        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        if (key == "⌫") {
+            if (enteredPin.isNotEmpty()) enteredPin = enteredPin.dropLast(1)
+        } else if (enteredPin.length < 4) {
+            if (enteredPin.isEmpty()) pinMessage = null
+            enteredPin += key
+            if (enteredPin.length == 4) onComplete(enteredPin)
+        }
+    }
+
     // Update status
     var isCheckingUpdate by remember { mutableStateOf(false) }
     var updateResult by remember { mutableStateOf<String?>(null) }
@@ -108,48 +157,96 @@ fun SettingsScreenContent(
     if (settings.settingsLocked && !showPinScreen) {
         LockedSettingsScreen(
             onBack = onBack,
-            onUnlockClick = { 
+            onUnlockClick = {
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                showPinScreen = true 
+                showPinScreen = true
             }
         )
         return
     }
 
     if (showPinScreen) {
+        val cancelUnlock = {
+            showPinScreen = false
+            enteredPin = ""
+            pinMessage = null
+        }
+        BackHandler { cancelUnlock() }
         PinEntryScreen(
             pin = enteredPin,
-            message = pinMessage,
+            message = lockMessage ?: pinMessage,
             onPinChange = { key ->
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                if (key == "⌫") {
-                    if (enteredPin.isNotEmpty()) enteredPin = enteredPin.dropLast(1)
-                } else if (enteredPin.length < 4) {
-                    enteredPin += key
-                    if (enteredPin.length == 4) {
-                        val typed = enteredPin
-                        scope.launch {
-                            when (val r = onVerifyPin(typed)) {
-                                SettingsRepository.PinCheck.Ok -> {
-                                    onUnlockSettings()
-                                    showPinScreen = false
-                                    pinMessage = null
-                                }
-                                SettingsRepository.PinCheck.Wrong -> pinMessage = null
-                                is SettingsRepository.PinCheck.Locked -> pinMessage = i18n(R.string.pin_locked_wait, r.seconds)
-                            }
-                            enteredPin = ""
-                        }
+                pinKey(key) { typed ->
+                    verifyTyped(typed) {
+                        onUnlockSettings()
+                        showPinScreen = false
                     }
                 }
             },
-            onCancel = { 
-                showPinScreen = false
-                enteredPin = ""
-                pinMessage = null
-            }
+            onCancel = cancelUnlock
         )
         return
+    }
+
+    val change = pinChange
+    if (change != null) {
+        val cancelChange = {
+            pinChange = null
+            enteredPin = ""
+            pinMessage = null
+        }
+        // Back goes one step back: from "repeat" to "new PIN", otherwise out of the PIN change.
+        BackHandler {
+            if (change.step == PinChange.Step.CONFIRM) {
+                pinChange = change.back()
+                enteredPin = ""
+            } else cancelChange()
+        }
+        PinEntryScreen(
+            title = i18n(when (change.step) {
+                PinChange.Step.CURRENT -> R.string.pin_current
+                PinChange.Step.CONFIRM -> R.string.pin_repeat
+                else -> R.string.pin_new
+            }),
+            pin = enteredPin,
+            message = lockMessage ?: pinMessage ?: when (change.problem) {
+                PinChange.Problem.MISMATCH -> i18n(R.string.pin_mismatch)
+                PinChange.Problem.WEAK -> i18n(R.string.pin_weak)
+                PinChange.Problem.SAME_AS_CURRENT -> i18n(R.string.pin_same)
+                null -> null
+            },
+            hint = if (change.step == PinChange.Step.CURRENT && !settings.pinIsSet) i18n(R.string.pin_factory_hint) else null,
+            onPinChange = { key ->
+                pinKey(key) { typed ->
+                    if (change.step == PinChange.Step.CURRENT) {
+                        verifyTyped(typed) { pinChange = change.currentAccepted(typed) }
+                    } else {
+                        val next = change.entered(typed)
+                        enteredPin = ""
+                        if (next.step == PinChange.Step.DONE) {
+                            pinChange = null
+                            scope.launch {
+                                onSetPin(next.newPin)
+                                pinChangedDone = true
+                            }
+                        } else pinChange = next
+                    }
+                }
+            },
+            onCancel = cancelChange
+        )
+        return
+    }
+
+    if (pinChangedDone) {
+        AlertDialog(
+            onDismissRequest = { pinChangedDone = false },
+            title = { Text(i18n(R.string.rc_pin_changed), fontWeight = FontWeight.Black) },
+            text = { Text(i18n(R.string.pin_changed_nanny), fontSize = 18.sp) },
+            confirmButton = {
+                Button(onClick = { pinChangedDone = false }) { Text(i18n(R.string.begrepen), fontWeight = FontWeight.Bold) }
+            }
+        )
     }
 
     Column(Modifier.fillMaxSize().background(Color(0xFF0F172A)).padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -268,9 +365,11 @@ fun SettingsScreenContent(
 
                 Text(i18n(R.string.zichtbare_apps), fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
                 ALL_APPS.filter { it.id != "settings" && it.id != "all_apps" }.forEach { app ->
-                    SettToggle("${app.emoji} ${app.name}", app.id in settings.visibleApps) { 
+                    SettToggle("${app.emoji} ${app.name}", app.id in settings.visibleApps) {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        onToggleAppVisibility(app.id) 
+                        if (app.id == SOS_TILE_ID && !settings.sosBarVisible && app.id in settings.visibleApps) {
+                            Toast.makeText(context, i18n(R.string.set_sos_tile_kept), Toast.LENGTH_LONG).show()
+                        } else onToggleAppVisibility(app.id)
                     }
                 }
             }
@@ -284,8 +383,19 @@ fun SettingsScreenContent(
                 HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
                 SettRow(i18n(R.string.sos_contacten_instellen)) { 
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    onNavigate("sos_settings") 
+                    onNavigate("sos_settings")
                 }
+                HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
+                SettToggle(i18n(R.string.set_sos_bar), settings.sosBarVisible) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onToggleSosBar()
+                }
+                Text(
+                    i18n(R.string.set_sos_bar_hint),
+                    fontSize = 14.sp,
+                    lineHeight = 18.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
                 SettToggle(i18n(R.string.anti_scam_filter), settings.scamProtectionEnabled) { 
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -368,6 +478,13 @@ fun SettingsScreenContent(
                 SettRow(i18n(R.string.geavanceerde_instellingen)) {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onNavigate("advanced")
+                }
+
+                HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
+
+                SettRow(i18n(R.string.pin_change)) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    pinChange = PinChange.start()
                 }
 
                 HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
@@ -522,15 +639,22 @@ fun SettToggle(label: String, checked: Boolean, onToggle: () -> Unit) {
     }
 }
 
+/** A row that opens something. With [enabled] = false it is greyed out and ignores taps. */
 @Composable
-fun SettRow(label: String, onClick: () -> Unit) {
+fun SettRow(label: String, enabled: Boolean = true, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable { onClick() }.padding(vertical = 16.dp),
+        Modifier.fillMaxWidth().clickable(enabled = enabled) { onClick() }.padding(vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(label, fontSize = 18.sp, fontWeight = FontWeight.Black, color = Color.White)
-        Icon(Icons.Default.ChevronRight, null, tint = Color.White.copy(alpha = 0.3f), modifier = Modifier.size(28.dp))
+        Text(
+            label,
+            modifier = Modifier.weight(1f, fill = false),
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Black,
+            color = if (enabled) Color.White else Color.White.copy(alpha = 0.38f)
+        )
+        Icon(Icons.Default.ChevronRight, null, tint = Color.White.copy(alpha = if (enabled) 0.3f else 0.12f), modifier = Modifier.size(28.dp))
     }
 }
 
@@ -566,16 +690,27 @@ fun LockedSettingsScreen(onBack: () -> Unit, onUnlockClick: () -> Unit) {
 }
 
 @Composable
-fun PinEntryScreen(pin: String, onPinChange: (String) -> Unit, onCancel: () -> Unit, message: String? = null) {
+fun PinEntryScreen(
+    pin: String,
+    onPinChange: (String) -> Unit,
+    onCancel: () -> Unit,
+    message: String? = null,
+    title: String = i18n(R.string.beheerders_pin),
+    hint: String? = null
+) {
     Column(
         Modifier.fillMaxSize().background(Color(0xFF0F172A)).padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text(i18n(R.string.beheerders_pin), fontSize = 28.sp, fontWeight = FontWeight.Black, color = Color.White)
+        Text(title, fontSize = 28.sp, fontWeight = FontWeight.Black, color = Color.White, textAlign = TextAlign.Center)
         if (message != null) {
             Spacer(Modifier.height(16.dp))
             Text(message, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color(0xFFEF4444), textAlign = TextAlign.Center)
+        }
+        if (hint != null) {
+            Spacer(Modifier.height(16.dp))
+            Text(hint, fontSize = 18.sp, color = Color.White.copy(alpha = 0.7f), textAlign = TextAlign.Center)
         }
         Spacer(Modifier.height(32.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {

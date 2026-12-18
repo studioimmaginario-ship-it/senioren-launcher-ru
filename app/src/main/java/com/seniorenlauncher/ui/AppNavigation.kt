@@ -57,6 +57,13 @@ fun AppNavigation(
             if (route != null && route !in com.seniorenlauncher.util.Tidy.KEEP_ROUTES) goHome()
         }
     }
+    // Home button: back to the home screen, like other launchers (not during SOS or a ringing call).
+    LaunchedEffect(navController) {
+        com.seniorenlauncher.util.HomeButton.navigate.collect {
+            val route = navController.currentDestination?.route
+            if (route != null && route !in com.seniorenlauncher.util.Tidy.KEEP_ROUTES) goHome()
+        }
+    }
     androidx.compose.runtime.CompositionLocalProvider(com.seniorenlauncher.ui.components.LocalGoHome provides goHome) {
     NavHost(navController = navController, startDestination = "home") {
         composable("home") {

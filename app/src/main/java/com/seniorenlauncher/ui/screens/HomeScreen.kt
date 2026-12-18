@@ -13,6 +13,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.activity.compose.BackHandler
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -83,8 +85,10 @@ fun HomeScreen(onNavigate: (String) -> Unit, settingsVm: SettingsViewModel) {
                 total = ids.size,
                 onMoveEarlier = { settingsVm.moveApp(tileId, -1, ids) },
                 onMoveLater = { settingsVm.moveApp(tileId, 1, ids) },
-                // vaste tegels (instellingen, wifi, bluetooth) kunnen niet verwijderd worden
-                showMore = tileId != "settings" && tileId != "wifi" && tileId != "bluetooth",
+                // vaste tegels (instellingen, wifi, bluetooth) kunnen niet verwijderd worden;
+                // de SOS-tegel ook niet zolang de SOS-balk verborgen is
+                showMore = tileId != "settings" && tileId != "wifi" && tileId != "bluetooth" &&
+                    !(tileId == SOS_TILE_ID && !uiState.settings.sosBarVisible),
                 onMore = {
                     showTileOptionsFor = null
                     showAppPickerFor = tileId
@@ -142,8 +146,9 @@ fun HomeScreen(onNavigate: (String) -> Unit, settingsVm: SettingsViewModel) {
             onDismiss = { showSOSCountdown = false },
             onConfirm = {
                 showSOSCountdown = false
-                val intent = Intent(context, SOSService::class.java)
-                context.startForegroundService(intent)
+                SOSService.start(context)
+                // The SOS screen shows the progress and the "I'm safe" button.
+                onNavigate("sos")
             }
         )
     }
@@ -187,8 +192,8 @@ fun HomeScreenContent(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            // Fixed SOS Button at bottom
-            Box(
+            // Fixed SOS Button at bottom (the helper can hide it in Settings)
+            if (settings.sosBarVisible) Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp)
@@ -238,6 +243,19 @@ fun HomeScreenContent(
             val appsPerPage = rows * cols
             val pageCount = max(1, ceil(totalItemsCount.toDouble() / appsPerPage.toDouble()).toInt())
             val pagerState = rememberPagerState(pageCount = { pageCount })
+            val pagerScope = rememberCoroutineScope()
+            // Back on page 2 or later goes to page 1 (on page 1 it does nothing: MainActivity keeps the launcher open).
+            BackHandler(enabled = pagerState.currentPage > 0) {
+                pagerScope.launch { pagerState.animateScrollToPage(0) }
+            }
+            // Home button: page 1.
+            val homePressed by com.seniorenlauncher.util.HomeButton.firstPage.collectAsState()
+            LaunchedEffect(homePressed) {
+                if (homePressed) {
+                    pagerState.scrollToPage(0)
+                    com.seniorenlauncher.util.HomeButton.firstPageShown()
+                }
+            }
 
             Column(Modifier.fillMaxSize()) {
             HorizontalPager(
@@ -276,6 +294,8 @@ fun HomeScreenContent(
                             onClick = {
                                 when {
                                     app.id == "camera" -> AppLauncher.openSystemCamera(context)
+                                    // Same as the SOS bar: a 5-second countdown that can be cancelled
+                                    app.id == SOS_TILE_ID -> onSOSClick()
                                     app.id == "wifi" -> onWifiClick()
                                     app.id == "bluetooth" -> onBluetoothClick()
                                     app.id == "remote_support" -> onNavigate("remote_support")

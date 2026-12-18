@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Replies to remote commands (SMS / Telegram), in the phone's language. The emoji at the start
-     of some lines (📍 🔋 🔊 🔕 📅 ⏰ 📶 ☎️ 💾 🛡️ 🔑 🔒 ⬆️) are read by the Nanny app: keep them. -->
+     of some lines (📍 🔋 🔊 🔕 📅 ⏰ 📶 ☎️ 💾 🛡️ 🔑 🔐 🔒 ⬆️) are read by the Nanny app: keep them. -->
 <resources>
     <string name="rc_on">AN</string>
     <string name="rc_off">AUS</string>
@@ -11,6 +11,9 @@
     <string name="rc_wifi_error">❌ WLAN-Fehler</string>
     <string name="rc_bt_no_permission">❌ Keine Bluetooth-Berechtigung</string>
     <string name="rc_bt_error">❌ Bluetooth-Fehler</string>
+    <string name="rc_switch_refused">❌ Android lässt den Launcher %1$s auf diesem Telefon nicht ein- oder ausschalten</string>
+    <string name="rc_silent_no_dnd">❌ Stummmodus: Der Launcher hat keinen Zugriff auf „Nicht stören“</string>
+    <string name="rc_command_failed">❌ %1$s ist fehlgeschlagen</string>
     <string name="rc_callback_phone">✅ Das Telefon ruft Sie jetzt zurück...</string>
     <string name="rc_callback_tg">✅ Das Telefon ruft Sie jetzt über Telegram zurück...</string>
     <string name="rc_call_no_permission">❌ Anruf nicht möglich: keine Berechtigung</string>
@@ -112,5 +115,7 @@
     <string name="rc_help_1">Befehle 1:\n#WAAR, #STATUS, #STAPPEN, #PING, #ZOEK, #GELUID, #BEL_TERUG, #LAMP [ON/OFF], #KNIPPER, #OPEN [App], #BERICHT [Text], #VEILIG [ON/OFF]</string>
     <string name="rc_help_2">Befehle 2:\n#WIFI [ON/OFF], #BT [ON/OFF], #STIL [ON/OFF], #LETTER [1-5], #THEMA [1-3], #APP_LIJST, #INFO_PLUS</string>
     <string name="rc_help_3">Befehle 3:\n#SLOT [ON/OFF], #PIN [Code], #VOORRAAD [Name] [Anzahl], #CONTACT [Name] [Nummer], #VOLUME [0-10], #HELDER [1-10]</string>
-    <string name="rc_help_4">Befehle 4:\n#BLOKKEER [Nummer], #SCHERM_TIJD [1/2/5/MAX], #LAATSTE_OPROEP, #SOS_NU, #RESTART, #UPGRADE, #AGENDA_VANDAAG, #WEKKERS_LIJST, #VOLUME_MEDIA [0-10], #NETWERK, #RADIO_STOP</string>
+    <string name="rc_help_4">Befehle 4:\n#BLOKKEER [Nummer], #SCHERM_TIJD [1/2/5/MAX], #LAATSTE_OPROEP, #SOS_NU, #SOS_BALK [ON/OFF], #RESTART, #UPGRADE, #AGENDA_VANDAAG, #WEKKERS_LIJST, #VOLUME_MEDIA [0-10], #NETWERK, #RADIO_STOP</string>
+    <string name="rc_sos_bar">SOS-Leiste</string>
+    <string name="rc_pin_changed_on_phone">🔐 Die Helfer-PIN dieses Telefons wurde in den Einstellungen geändert. Nutzen Sie die Nanny-App? Geben Sie dort die neue PIN unter Helfer-PIN ein.</string>
 </resources>

@@ -44,6 +44,7 @@ import com.seniorenlauncher.service.SOSService
 import com.seniorenlauncher.service.SeniorInCallService
 import com.seniorenlauncher.util.AlarmScheduler
 import com.seniorenlauncher.util.MedicationAlarmScheduler
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -85,7 +86,7 @@ object RemoteCommands {
     /** Every command that changes something on the phone: needs the PIN. */
     private val WITH_PIN = listOf(
         "#SPEAKER", "#WIFI", "#BT", "#BLUETOOTH", "#STIL", "#UPDATE_CHECK", "#LETTER", "#THEMA",
-        "#VERWIJDER_CONTACT", "#NOTIFICATIES_WEG", "#VEILIG", "#BLOKKEER", "#SCHERM_TIJD", "#SOS_NU",
+        "#VERWIJDER_CONTACT", "#NOTIFICATIES_WEG", "#VEILIG", "#BLOKKEER", "#SCHERM_TIJD", "#SOS_NU", "#SOS_BALK",
         "#RESTART", "#UPGRADE", "#VOLUME_MEDIA", "#RADIO_STOP", "#OPEN", "#WEKKER", "#MEDICIJN", "#VOORRAAD",
         "#AGENDA", "#BERICHT", "#CONTACT", "#HELDER", "#VOLUME", "#SLOT", "#PIN"
     )
@@ -146,7 +147,9 @@ object RemoteCommands {
                 if (!pinOk) continue
                 changed.add((asTyped[cmd] ?: cmd).substringBefore(' ').uppercase())
             }
-            when {
+            // One failing command (a permission Android refuses, an odd argument) must not crash the launcher
+            // or swallow the replies to the other commands in the same message.
+            try { when {
                 cmdUpper.startsWith("#GELUID") || cmdUpper.startsWith("#ZOEK") -> results.add(processSystemCommand(context, cmdUpper))
                 cmdUpper.startsWith("#WAAR") -> results.add(processLocation(context))
                 cmdUpper.startsWith("#SPEAKER") -> {
@@ -170,6 +173,7 @@ object RemoteCommands {
                 cmdUpper.startsWith("#SCHERM_TIJD") -> results.add(processScreenTimeout(context, cmd))
                 cmdUpper.startsWith("#LAATSTE_OPROEP") -> results.add(processLastCall(context))
                 cmdUpper.startsWith("#SOS_NU") -> results.add(processForceSos(context))
+                cmdUpper.startsWith("#SOS_BALK") -> results.add(processSosBar(cmdUpper))
                 cmdUpper.startsWith("#RESTART") -> results.add(processRestart(context))
                 cmdUpper.startsWith("#AGENDA_VANDAAG") -> results.add(processAgendaToday(context))
                 cmdUpper.startsWith("#WEKKERS_LIJST") -> results.add(processAlarmsList())
@@ -198,6 +202,13 @@ object RemoteCommands {
                     sendHelpMessages(context, source)
                     results.add(i18n(R.string.rc_help_sent))
                 }
+            } } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Only the command word in the log: arguments can be private (a new PIN, a phone number).
+                val word = (asTyped[cmd] ?: cmd).substringBefore(' ')
+                Log.e(TAG, "command $word failed", e)
+                results.add(i18n(R.string.rc_command_failed, word))
             }
         }
 
@@ -252,35 +263,48 @@ object RemoteCommands {
             }
         }
 
+    /**
+     * Android 10+ ignores Wi-Fi switching by normal apps (only device owners and system apps may), so the
+     * result is checked: the helper must not read "✅ Wi-Fi ON" when nothing happened.
+     */
     private fun processWifi(context: Context, command: String): String {
         return try {
             val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
             val turnOn = switchOn(command, false)
+            if (wifiManager.isWifiEnabled == turnOn) return switched("Wi-Fi", turnOn)
             @Suppress("DEPRECATION")
-            wifiManager.isWifiEnabled = turnOn
-            switched("Wi-Fi", turnOn)
+            val accepted = wifiManager.setWifiEnabled(turnOn)
+            if (accepted) switched("Wi-Fi", turnOn) else i18n(R.string.rc_switch_refused, "Wi-Fi")
         } catch (e: Exception) { i18n(R.string.rc_wifi_error) }
     }
 
+    /** Like Wi-Fi: apps targeting Android 13+ can no longer switch Bluetooth (enable/disable return false). */
     private fun processBluetooth(context: Context, command: String): String {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
             return i18n(R.string.rc_bt_no_permission)
         }
         return try {
             val btManager = context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
-            val adapter = btManager.adapter
+            val adapter = btManager.adapter ?: return i18n(R.string.rc_bt_error)
             val turnOn = switchOn(command, false)
+            if (adapter.isEnabled == turnOn) return switched("Bluetooth", turnOn)
             @Suppress("DEPRECATION")
-            if (turnOn) adapter.enable() else adapter.disable()
-            switched("Bluetooth", turnOn)
+            val accepted = if (turnOn) adapter.enable() else adapter.disable()
+            if (accepted) switched("Bluetooth", turnOn) else i18n(R.string.rc_switch_refused, "Bluetooth")
         } catch (e: Exception) { i18n(R.string.rc_bt_error) }
     }
 
+    /** Switching to silent toggles Do Not Disturb on many phones, which Android refuses without DND access. */
     private fun processSilentMode(context: Context, command: String): String {
         val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val turnOn = switchOn(command, false)
-        am.ringerMode = if (turnOn) AudioManager.RINGER_MODE_SILENT else AudioManager.RINGER_MODE_NORMAL
-        return switched(i18n(R.string.rc_silent_mode), turnOn)
+        return try {
+            am.ringerMode = if (turnOn) AudioManager.RINGER_MODE_SILENT else AudioManager.RINGER_MODE_NORMAL
+            switched(i18n(R.string.rc_silent_mode), turnOn)
+        } catch (e: SecurityException) {
+            Log.w(TAG, "silent mode refused: no Do Not Disturb access")
+            i18n(R.string.rc_silent_no_dnd)
+        }
     }
 
     /** "✅ Wi-Fi ON" in the phone's language. */
@@ -368,6 +392,13 @@ object RemoteCommands {
         return switched("Anti-Scam", turnOn)
     }
 
+    /** "#SOS_BALK OFF" hides the SOS bar on Home (the SOS tile then stays on Home), "#SOS_BALK ON" shows it. */
+    private suspend fun processSosBar(command: String): String {
+        val show = switchOn(command, true)
+        LauncherApp.instance.settingsRepository.setSosBarVisible(show)
+        return switched(i18n(R.string.rc_sos_bar), show)
+    }
+
     private suspend fun processBlockNumber(body: String): String {
         val number = body.substringAfter("#BLOKKEER").trim().replace(" ", "")
         if (number.isEmpty()) return i18n(R.string.rc_block_usage)
@@ -393,7 +424,14 @@ object RemoteCommands {
     private fun processNetworkInfo(context: Context): String {
         val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
         val provider = tm.networkOperatorName?.takeIf { it.isNotBlank() } ?: i18n(R.string.rc_unknown)
-        val type = when(tm.networkType) {
+        // Needs READ_PHONE_STATE on Android 11+, which the senior may have refused.
+        val networkType = try {
+            @Suppress("DEPRECATION")
+            tm.networkType
+        } catch (e: SecurityException) {
+            TelephonyManager.NETWORK_TYPE_UNKNOWN
+        }
+        val type = when (networkType) {
             TelephonyManager.NETWORK_TYPE_NR -> "5G"
             TelephonyManager.NETWORK_TYPE_LTE -> "4G"
             TelephonyManager.NETWORK_TYPE_HSPA -> "3G"

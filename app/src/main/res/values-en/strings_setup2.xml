@@ -6,6 +6,10 @@
     <string name="setup_notif_desc">Turn on notifications for Senior Launcher. Needed for incoming calls, medicine alarms and SOS.</string>
     <string name="adv_app_info">App info of Senior Launcher</string>
     <string name="adv_android_settings">Open Android settings</string>
+    <string name="adv_device_owner">Open %1$s</string>
+    <string name="adv_device_owner_hint">This app manages the phone as its device owner.</string>
+    <string name="adv_device_owner_none">Open device-owner app</string>
+    <string name="adv_device_owner_none_hint">No device-owner app (such as OwnDroid) is set up on this phone.</string>
     <string name="adv_back">Back</string>
     <string name="setup_same_app_note">Both buttons set up the same app on this phone; only the steps differ. For the caregiver\'s own phone there is a separate app: Senioren Launcher Nanny.</string>
 </resources>

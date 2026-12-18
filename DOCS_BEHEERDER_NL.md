@@ -18,7 +18,7 @@ Stappen voor de beheerder: rechten (ook de microfoon, voor Telegram-oproepen), s
 
 > **Tip:** elk installatiescherm scrolt en past zich aan het scherm aan; de knop *Volgende* blijft onderaan, boven de navigatieknoppen.
 >
-> **Later controleren:** *Instellingen* → Systeem → **Geavanceerde Instellingen** toont dezelfde regels met hun huidige stand (groen = in orde), plus snelkoppelingen naar App-info van de launcher en de Android-instellingen. Een ontbrekend Xiaomi-recht staat ook bovenaan *Instellingen* → Bellen.
+> **Later controleren:** *Instellingen* → Systeem → **Geavanceerde Instellingen** toont dezelfde regels met hun huidige stand (groen = in orde), plus snelkoppelingen naar App-info van de launcher en de Android-instellingen. Daaronder opent een regel de app die apparaateigenaar is (zoals OwnDroid, die wijzigingen aan Wi-Fi of het installeren van apps kan blokkeren); heeft de telefoon die niet, dan is de regel grijs. Een ontbrekend Xiaomi-recht staat ook bovenaan *Instellingen* → Bellen.
 
 ---
 
@@ -40,6 +40,7 @@ Om de telefoon op afstand te kunnen beheren, moet uw nummer herkend worden als e
 - **De installatiewizard vraagt om een pincode van 4 cijfers** (stappen voor de mantelzorger); overslaan kan niet. Op telefoons die met een oudere versie zijn ingesteld werkt `1234` tot er een pincode is gekozen, en tot dan worden sms-commando's die iets wijzigen geweigerd.
 - De pincode wordt alleen als gezouten hash bewaard. **Na 5 verkeerde pincodes** wacht het toetsenbord 30 seconden, daarna na elke volgende fout langer (tot 15 minuten).
 - **Vergrendelen:** het menu vraagt pas om de pincode nadat u onderaan *Instellingen* op **"Menu vergrendelen"** tikt.
+- **Op de telefoon wijzigen:** *Instellingen* → Systeem & beheer → **🔑 PIN wijzigen**: de huidige pincode (de fabriekspincode `1234` als er nog geen gekozen is), dan twee keer de nieuwe. Makkelijke pincodes (`0000`, `1234`, `4321`…) en de huidige pincode worden geweigerd. **Gebruikt u de Nanny-app, vul de nieuwe pincode daar dan ook in** (Instellingen → Beheerders-PIN), anders worden de opdrachten geweigerd. Alle SOS-contacten krijgen een 🔐-bericht dat de pincode is veranderd (zonder de pincode); de Nanny-app toont dan een melding en markeert zijn pincode als verouderd.
 - **Op afstand wijzigen:** stuur vanaf een SOS-contact een SMS `#1234 #PIN 5678`: eerst de huidige pincode, dan de nieuwe (zie [COMMANDS_NL.md](COMMANDS_NL.md)).
 - **Pincode vergeten:** per sms herstellen kan niet meer (dan zou iedereen die uw nummer vervalst de telefoon kunnen overnemen). Wis de gegevens van de app of installeer hem opnieuw (alle instellingen worden gewist) en doorloop de installatiewizard opnieuw.
 
@@ -77,7 +78,9 @@ Telegram zit in de launcher ingebouwd, zodat de senior de Telegram-app niet hoef
 
 ### 🆘 SOS: zorgen dat hulp komt
 Als de senior op SOS drukt (of een val wordt gedetecteerd):
-1. **Berichten:** elk SOS-contact krijgt een sms met de locatie. Contacten die de sms niet bereikt (geen simkaart, of versturen mislukt) krijgen hetzelfde bericht via **Telegram**. Op het scherm staat "Noodsignaal verstuurd: X per sms, Y via Telegram".
+0. **Aftellen:** de rode SOS-balk onderaan het startscherm en de 🆘-tegel doen hetzelfde: 5 seconden aftellen met piepjes (te annuleren), daarna het SOS-scherm met de voortgang en **"Ik ben veilig"**.
+   - **SOS-balk verbergen:** *Instellingen* → Veiligheid & noodhulp → **🆘 SOS-balk op het startscherm**. Handig als er altijd iemand in de buurt is en de balk per ongeluk wordt ingedrukt. Zolang de balk verborgen is, staat de 🆘-tegel op het startscherm en kan hij niet weg. Valdetectie en `#SOS_NU` blijven werken. Op afstand: `#1234 #SOS_BALK OFF` / `ON`.
+1. **Berichten:** elk SOS-contact krijgt een sms met de locatie. De telefoon zoekt hoogstens 10 seconden naar zijn locatie; lukt dat niet, dan stuurt hij de laatst bekende locatie als die hoogstens 15 minuten oud is, anders gaat het bericht zonder kaartlink. Contacten die de sms niet bereikt (geen simkaart, of versturen mislukt) krijgen hetzelfde bericht via **Telegram**. Op het scherm staat "Noodsignaal verstuurd: X per sms, Y via Telegram".
 2. **Bellen:** de telefoon belt de SOS-contacten om de beurt, op de luidspreker, tot iemand ongeveer 25 seconden met de senior praat (hooguit 3 rondes). Zonder simkaart zijn dat Telegram-oproepen. **"Ik ben veilig"** stopt het bellen.
 3. **Stille modus telt niet:** tijdens een noodgeval zet de telefoon stille modus en Niet storen uit en het volume van beltoon, gesprek en wekker op maximaal, zodat het terugbellen gehoord wordt. De oude instellingen komen terug na **"Ik ben veilig"** of na 30 minuten. Dat gebeurt ook als de senior een alarmnummer belt.
 4. **Komt er niets door** (geen simkaart, geen internet, geen SOS-contacten…), dan zegt een rood scherm **"HULP KOMT NIET"**, met de reden en een grote knop om **112/911** te bellen, wat ook zonder simkaart werkt.
@@ -92,6 +95,9 @@ Als de senior op SOS drukt (of een val wordt gedetecteerd):
 ### 🔔 Meldingen en de terugknop
 - **"Alles wissen"** in het meldingenscherm markeert chats in Telegram, WhatsApp en vergelijkbare apps ook als gelezen, zodat de meldingen niet meteen terugkomen.
 - De **terugpijl** bovenaan elk scherm gaat direct naar het startscherm.
+- **Terugknop / -gebaar:** gaat één scherm terug. Op de telefoon van de senior (Senioren Launcher is de startscherm-app) gaat Terug op het startscherm naar pagina 1 en doet daarna niets, zodat de senior de launcher niet per ongeluk verlaat. Op de telefoon van een helper sluit de app zoals gewoonlijk.
+- **Homeknop:** gaat altijd terug naar het startscherm, pagina 1, ook vanuit de launcher zelf (behalve tijdens een SOS of een binnenkomende oproep).
+- **Installatiewizard:** Terug gaat naar de vorige stap.
 
 ### 🧹 Opruimen
 *Instellingen* → **Opruimen** (ook een stap in de wizard): als het scherm 10 minuten uit is, gaat de launcher terug naar het startscherm en sluit apps die de senior niet meer gebruikt. Apps die geluid afspelen, navigeren of in gesprek zijn blijven open, net als de meest gebruikte apps en de apps die u kiest bij **"Deze apps open laten"**.
@@ -125,8 +131,8 @@ Stuur een SMS naar de senior met een van de volgende codes. De app reageert dire
 | | `#ALARM [tekst]` | Activeer een luid alarm met een boodschap. |
 | **Instellingen** | `#VOLUME [1-15]` | Pas het belvolume aan (bijv. `#VOLUME 15`). |
 | | `#HELDER [1-100]` | Pas de schermhelderheid aan. |
-| | `#WIFI AAN` / `#WIFI UIT` | Beheer de internetverbinding. |
-| | `#STIL AAN` / `#STIL UIT` | Schakel de stille modus (Niet Storen). |
+| | `#WIFI AAN` / `#WIFI UIT` | Beheer de internetverbinding. Android 10 en nieuwer laat apps wifi niet schakelen: het antwoord zegt dat dan. |
+| | `#STIL AAN` / `#STIL UIT` | Schakel de stille modus (Niet Storen). Vraagt toegang tot Niet storen voor de launcher, anders meldt het antwoord dat die ontbreekt. |
 | **Beheer** | `#PRIVACY` | Ontvang een overzicht van de privacy-instellingen. |
 | | `#UPGRADE` | Installeer nu de nieuwste versie (PIN nodig); u krijgt antwoord als het klaar is. `#UPDATE_CHECK` doet hetzelfde. Commando's werken ook als Telegram-bericht, zie [COMMANDS_NL.md](COMMANDS_NL.md). |
 | | `#RESTART` | Herstart de launcher app. |

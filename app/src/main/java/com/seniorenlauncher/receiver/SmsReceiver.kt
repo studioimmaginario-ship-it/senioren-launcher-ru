@@ -106,6 +106,9 @@ class SmsReceiver : BroadcastReceiver() {
             CoroutineScope(Dispatchers.IO).launch {
                 try {
                     RemoteCommands.handle(context.applicationContext, cleanBody, CommandSource.Sms(address))
+                } catch (e: Exception) {
+                    // An uncaught error here would crash the whole launcher (home screen included).
+                    Log.e("SmsReceiver", "remote command failed", e)
                 } finally {
                     pendingResult.finish()
                 }

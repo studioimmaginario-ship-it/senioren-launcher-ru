@@ -15,6 +15,26 @@ import kotlinx.coroutines.withContext
 data class InstalledApp(val name: String, val packageName: String, val icon: Drawable? = null)
 
 object AppLauncher {
+    /** True when this launcher is the phone's Home app (the senior's phone, not a helper's). */
+    fun isDefaultHome(context: Context): Boolean {
+        val intent = Intent(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_HOME) }
+        val resolveInfo = context.packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
+        return resolveInfo?.activityInfo?.packageName == context.packageName
+    }
+
+    /**
+     * The app that manages this phone as device owner (e.g. OwnDroid), if it can be opened; most phones have none.
+     * Settings → Advanced has a row for it (greyed out when there is none). Any app may ask this, no permission needed.
+     */
+    fun deviceOwnerApp(context: Context): InstalledApp? = try {
+        val dpm = context.getSystemService(android.app.admin.DevicePolicyManager::class.java)
+        val owner = dpm?.activeAdmins?.map { it.packageName }?.firstOrNull { dpm.isDeviceOwnerApp(it) }
+        if (owner != null && context.packageManager.getLaunchIntentForPackage(owner) != null) getAppInfo(context, owner) else null
+    } catch (e: Exception) {
+        Log.e("AppLauncher", "Error looking up the device owner", e)
+        null
+    }
+
     fun launchApp(context: Context, packageName: String): Boolean {
         return try {
             val intent = context.packageManager.getLaunchIntentForPackage(packageName)

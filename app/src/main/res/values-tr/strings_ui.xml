@@ -554,7 +554,6 @@
     <string name="neem_nu_in">Şimdi alın: %1$s (%2$s)</string>
     <string name="valdetectie_actief">Düşme algılama etkin</string>
     <string name="sos_alarm_actief">SOS ALARMI ETKİN</string>
-    <string name="uw_locatie_is_verzonden_en">Konumunuz gönderildi ve yardım çağrılıyor.</string>
     <string name="sionro_noodgeval_ik_heb_direct">Sionro ACİL DURUM! Hemen yardıma ihtiyacım var. Konum: %1$s</string>
     <string name="sionro_noodgeval_ik_heb_direct_2">Sionro ACİL DURUM! Hemen yardıma ihtiyacım var. Tam konum belirlenemedi.</string>
     <string name="stappenteller_actief">Adım sayar etkin</string>

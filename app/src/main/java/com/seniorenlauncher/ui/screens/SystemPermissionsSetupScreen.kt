@@ -1,5 +1,6 @@
 package com.seniorenlauncher.ui.screens
 import com.seniorenlauncher.R
+import com.seniorenlauncher.util.AppLauncher
 import com.seniorenlauncher.util.i18n
 
 import android.app.AlarmManager
@@ -70,6 +71,8 @@ fun SystemPermissionsSetupScreen(
     var hasNotificationAccess by remember { mutableStateOf(false) }
     var notificationsOn by remember { mutableStateOf(androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()) }
     var bgRestricted by remember { mutableStateOf(com.seniorenlauncher.util.Miui.backgroundRestricted(context)) }
+    // Settings → Advanced only: a device-owner app such as OwnDroid (null on most phones).
+    var deviceOwner by remember { mutableStateOf(if (advanced) AppLauncher.deviceOwnerApp(context) else null) }
 
     var isIgnoringBatteryOptimizations by remember {
         mutableStateOf(
@@ -98,6 +101,7 @@ fun SystemPermissionsSetupScreen(
                 hasNotificationAccess = isNotificationServiceEnabled(context)
                 notificationsOn = androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()
                 bgRestricted = com.seniorenlauncher.util.Miui.backgroundRestricted(context)
+                if (advanced) deviceOwner = AppLauncher.deviceOwnerApp(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -267,6 +271,8 @@ fun SystemPermissionsSetupScreen(
             }
         )
 
+        Spacer(Modifier.height(16.dp))
+
         PermissionRow(
             title = if (isSenior) i18n(R.string.s_6_altijd_aan_blijven) else i18n(R.string.batterij_optimalisatie_uit),
             description = if (isSenior) i18n(R.string.zodat_de_hulp_knop_en) else i18n(R.string.voorkomt_dat_android_de_app),
@@ -309,6 +315,21 @@ fun SystemPermissionsSetupScreen(
             SettRow(i18n(R.string.adv_android_settings)) {
                 try { context.startActivity(Intent(Settings.ACTION_SETTINGS)) } catch (_: Exception) {}
             }
+            // The device-owner app (e.g. OwnDroid, which can lock the phone down): greyed out when there is none.
+            val owner = deviceOwner
+            SettRow(
+                if (owner != null) i18n(R.string.adv_device_owner, owner.name) else i18n(R.string.adv_device_owner_none),
+                enabled = owner != null
+            ) {
+                owner?.let { AppLauncher.launchApp(context, it.packageName) }
+            }
+            Text(
+                i18n(if (owner != null) R.string.adv_device_owner_hint else R.string.adv_device_owner_none_hint),
+                modifier = Modifier.fillMaxWidth(),
+                fontSize = 14.sp,
+                lineHeight = 18.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
 
         Spacer(Modifier.height(16.dp))
@@ -392,9 +413,10 @@ fun PermissionRow(
                     color = if (isGranted) Color(0xFF1B5E20) else Color(0xFF991B1B)
                 )
                 Text(
-                    description, 
-                    fontSize = if (isSenior) 18.sp else 14.sp, 
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    description,
+                    fontSize = if (isSenior) 18.sp else 14.sp,
+                    // Dark grey: the card is light green/red in every theme (the theme's grey is for dark backgrounds).
+                    color = Color(0xFF374151),
                     lineHeight = if (isSenior) 24.sp else 18.sp
                 )
             }
