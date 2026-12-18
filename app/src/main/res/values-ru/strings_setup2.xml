@@ -6,6 +6,10 @@
     <string name="setup_notif_desc">Включите уведомления для Senior Launcher. Нужно для входящих звонков, напоминаний о лекарствах и SOS.</string>
     <string name="adv_app_info">О приложении Senior Launcher</string>
     <string name="adv_android_settings">Открыть настройки Android</string>
+    <string name="adv_device_owner">Открыть %1$s</string>
+    <string name="adv_device_owner_hint">Это приложение управляет телефоном как владелец устройства (device owner).</string>
+    <string name="adv_device_owner_none">Открыть приложение владельца устройства</string>
+    <string name="adv_device_owner_none_hint">На этом телефоне не настроено приложение — владелец устройства (например, OwnDroid).</string>
     <string name="adv_back">Назад</string>
     <string name="setup_same_app_note">Обе кнопки настраивают одно и то же приложение на этом телефоне; отличаются только шаги. Для телефона самого опекуна есть отдельное приложение: Senioren Launcher Nanny.</string>
 </resources>

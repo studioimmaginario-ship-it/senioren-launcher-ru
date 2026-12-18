@@ -20,7 +20,7 @@ Welcome to the Senioren Launcher. This guide is meant for family members, caregi
 
 > **Tip:** every setup screen scrolls and scales to the screen, and the *Next* button stays at the bottom, above the navigation buttons, also at the largest text size.
 >
-> **Check later:** *Settings* → System → **Advanced Settings** shows the same rows with their current state (green = OK), plus shortcuts to the launcher's App info and the Android settings. A missing Xiaomi permission is also shown at the top of *Settings* → Calls.
+> **Check later:** *Settings* → System → **Advanced Settings** shows the same rows with their current state (green = OK), plus shortcuts to the launcher's App info and the Android settings. Below them, a row opens the phone's device-owner app (such as OwnDroid, which can block changes to Wi-Fi or installing apps); it is greyed out when the phone has none. A missing Xiaomi permission is also shown at the top of *Settings* → Calls.
 
 ---
 

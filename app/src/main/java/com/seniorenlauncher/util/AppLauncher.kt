@@ -22,16 +22,17 @@ object AppLauncher {
         return resolveInfo?.activityInfo?.packageName == context.packageName
     }
 
-    /** For the helper: the app that manages the phone as device owner (e.g. OwnDroid), otherwise Android's Settings. */
-    fun openDeviceManagement(context: Context) {
+    /**
+     * The app that manages this phone as device owner (e.g. OwnDroid), if it can be opened; most phones have none.
+     * Settings → Advanced has a row for it (greyed out when there is none). Any app may ask this, no permission needed.
+     */
+    fun deviceOwnerApp(context: Context): InstalledApp? = try {
         val dpm = context.getSystemService(android.app.admin.DevicePolicyManager::class.java)
         val owner = dpm?.activeAdmins?.map { it.packageName }?.firstOrNull { dpm.isDeviceOwnerApp(it) }
-        if (owner != null && launchApp(context, owner)) return
-        try {
-            context.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        } catch (e: Exception) {
-            Log.e("AppLauncher", "Error opening Android settings", e)
-        }
+        if (owner != null && context.packageManager.getLaunchIntentForPackage(owner) != null) getAppInfo(context, owner) else null
+    } catch (e: Exception) {
+        Log.e("AppLauncher", "Error looking up the device owner", e)
+        null
     }
 
     fun launchApp(context: Context, packageName: String): Boolean {

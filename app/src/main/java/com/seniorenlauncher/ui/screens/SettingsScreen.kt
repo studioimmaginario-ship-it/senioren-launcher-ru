@@ -489,19 +489,6 @@ fun SettingsScreenContent(
 
                 HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
 
-                SettRow(i18n(R.string.open_device_management)) {
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    com.seniorenlauncher.util.AppLauncher.openDeviceManagement(context)
-                }
-                Text(
-                    i18n(R.string.open_device_management_hint),
-                    fontSize = 14.sp,
-                    lineHeight = 18.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
-
                 SettToggle(i18n(R.string.restart_setup_on_reboot), settings.restartSetupOnReboot) {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onToggleRestartSetupOnReboot()
@@ -652,15 +639,22 @@ fun SettToggle(label: String, checked: Boolean, onToggle: () -> Unit) {
     }
 }
 
+/** A row that opens something. With [enabled] = false it is greyed out and ignores taps. */
 @Composable
-fun SettRow(label: String, onClick: () -> Unit) {
+fun SettRow(label: String, enabled: Boolean = true, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable { onClick() }.padding(vertical = 16.dp),
+        Modifier.fillMaxWidth().clickable(enabled = enabled) { onClick() }.padding(vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(label, fontSize = 18.sp, fontWeight = FontWeight.Black, color = Color.White)
-        Icon(Icons.Default.ChevronRight, null, tint = Color.White.copy(alpha = 0.3f), modifier = Modifier.size(28.dp))
+        Text(
+            label,
+            modifier = Modifier.weight(1f, fill = false),
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Black,
+            color = if (enabled) Color.White else Color.White.copy(alpha = 0.38f)
+        )
+        Icon(Icons.Default.ChevronRight, null, tint = Color.White.copy(alpha = if (enabled) 0.3f else 0.12f), modifier = Modifier.size(28.dp))
     }
 }
 

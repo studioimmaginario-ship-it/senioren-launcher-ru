@@ -18,7 +18,7 @@ Stappen voor de beheerder: rechten (ook de microfoon, voor Telegram-oproepen), s
 
 > **Tip:** elk installatiescherm scrolt en past zich aan het scherm aan; de knop *Volgende* blijft onderaan, boven de navigatieknoppen.
 >
-> **Later controleren:** *Instellingen* → Systeem → **Geavanceerde Instellingen** toont dezelfde regels met hun huidige stand (groen = in orde), plus snelkoppelingen naar App-info van de launcher en de Android-instellingen. Een ontbrekend Xiaomi-recht staat ook bovenaan *Instellingen* → Bellen.
+> **Later controleren:** *Instellingen* → Systeem → **Geavanceerde Instellingen** toont dezelfde regels met hun huidige stand (groen = in orde), plus snelkoppelingen naar App-info van de launcher en de Android-instellingen. Daaronder opent een regel de app die apparaateigenaar is (zoals OwnDroid, die wijzigingen aan Wi-Fi of het installeren van apps kan blokkeren); heeft de telefoon die niet, dan is de regel grijs. Een ontbrekend Xiaomi-recht staat ook bovenaan *Instellingen* → Bellen.
 
 ---
 

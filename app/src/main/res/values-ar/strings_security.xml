@@ -13,6 +13,4 @@
     <string name="pin_same">هذا هو رمز PIN الحالي. اختر رمزًا مختلفًا.</string>
     <string name="pin_factory_hint">لم يتم اختيار رمز PIN بعد: أدخل رمز المصنع 1234.</string>
     <string name="pin_changed_nanny">تلقّت جهات اتصال SOS رسالة بأن رمز PIN قد تغيّر (من دون الرمز نفسه). هل تستخدم تطبيق Senioren Launcher Nanny؟ أدخل رمز PIN الجديد هناك أيضًا في «رمز PIN للمساعد». حتى ذلك الحين تُرفض أوامر Nanny.</string>
-    <string name="open_device_management">🛠️ فتح إدارة الجهاز</string>
-    <string name="open_device_management_hint">يفتح التطبيق الذي يدير هذا الهاتف (مثل OwnDroid). وإن لم يوجد، يفتح إعدادات Android.</string>
 </resources>

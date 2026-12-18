@@ -6,6 +6,10 @@
     <string name="setup_notif_desc">فعّل الإشعارات لـ Senior Launcher. مطلوبة للمكالمات الواردة وتذكيرات الدواء وSOS.</string>
     <string name="adv_app_info">معلومات تطبيق Senior Launcher</string>
     <string name="adv_android_settings">فتح إعدادات Android</string>
+    <string name="adv_device_owner">فتح %1$s</string>
+    <string name="adv_device_owner_hint">هذا التطبيق يدير الهاتف بصفته مالك الجهاز (device owner).</string>
+    <string name="adv_device_owner_none">فتح تطبيق مالك الجهاز</string>
+    <string name="adv_device_owner_none_hint">لا يوجد على هذا الهاتف تطبيق مُعدّ كمالك للجهاز (مثل OwnDroid).</string>
     <string name="adv_back">رجوع</string>
     <string name="setup_same_app_note">كلا الزرين يُعدّان التطبيق نفسه على هذا الهاتف؛ تختلف الخطوات فقط. لهاتف مقدّم الرعاية نفسه يوجد تطبيق منفصل: Senioren Launcher Nanny.</string>
 </resources>

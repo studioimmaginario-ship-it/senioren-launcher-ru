@@ -13,6 +13,4 @@
     <string name="pin_same">Это текущий PIN. Выберите другой.</string>
     <string name="pin_factory_hint">PIN ещё не выбран: введите заводской PIN 1234.</string>
     <string name="pin_changed_nanny">Ваши SOS-контакты получили сообщение о смене PIN (сам PIN в нём не указан). Пользуетесь приложением Senioren Launcher Nanny? Введите новый PIN и там, в пункте «PIN помощника». До этого команды из Nanny будут отклоняться.</string>
-    <string name="open_device_management">🛠️ Открыть управление устройством</string>
-    <string name="open_device_management_hint">Открывает приложение, которое управляет этим телефоном (например, OwnDroid). Если его нет — настройки Android.</string>
 </resources>
