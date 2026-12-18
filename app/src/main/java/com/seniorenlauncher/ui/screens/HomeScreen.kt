@@ -13,6 +13,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.activity.compose.BackHandler
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -241,6 +243,19 @@ fun HomeScreenContent(
             val appsPerPage = rows * cols
             val pageCount = max(1, ceil(totalItemsCount.toDouble() / appsPerPage.toDouble()).toInt())
             val pagerState = rememberPagerState(pageCount = { pageCount })
+            val pagerScope = rememberCoroutineScope()
+            // Back on page 2 or later goes to page 1 (on page 1 it does nothing: MainActivity keeps the launcher open).
+            BackHandler(enabled = pagerState.currentPage > 0) {
+                pagerScope.launch { pagerState.animateScrollToPage(0) }
+            }
+            // Home button: page 1.
+            val homePressed by com.seniorenlauncher.util.HomeButton.firstPage.collectAsState()
+            LaunchedEffect(homePressed) {
+                if (homePressed) {
+                    pagerState.scrollToPage(0)
+                    com.seniorenlauncher.util.HomeButton.firstPageShown()
+                }
+            }
 
             Column(Modifier.fillMaxSize()) {
             HorizontalPager(

@@ -95,6 +95,9 @@ Als de senior op SOS drukt (of een val wordt gedetecteerd):
 ### 🔔 Meldingen en de terugknop
 - **"Alles wissen"** in het meldingenscherm markeert chats in Telegram, WhatsApp en vergelijkbare apps ook als gelezen, zodat de meldingen niet meteen terugkomen.
 - De **terugpijl** bovenaan elk scherm gaat direct naar het startscherm.
+- **Terugknop / -gebaar:** gaat één scherm terug. Op de telefoon van de senior (Senioren Launcher is de startscherm-app) gaat Terug op het startscherm naar pagina 1 en doet daarna niets, zodat de senior de launcher niet per ongeluk verlaat. Op de telefoon van een helper sluit de app zoals gewoonlijk.
+- **Homeknop:** gaat altijd terug naar het startscherm, pagina 1, ook vanuit de launcher zelf (behalve tijdens een SOS of een binnenkomende oproep).
+- **Installatiewizard:** Terug gaat naar de vorige stap.
 
 ### 🧹 Opruimen
 *Instellingen* → **Opruimen** (ook een stap in de wizard): als het scherm 10 minuten uit is, gaat de launcher terug naar het startscherm en sluit apps die de senior niet meer gebruikt. Apps die geluid afspelen, navigeren of in gesprek zijn blijven open, net als de meest gebruikte apps en de apps die u kiest bij **"Deze apps open laten"**.

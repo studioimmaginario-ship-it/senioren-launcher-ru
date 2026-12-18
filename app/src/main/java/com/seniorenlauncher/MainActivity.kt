@@ -289,6 +289,8 @@ class MainActivity : ComponentActivity() {
             setupLockscreenBypass()
         }
         handleIntent(intent)
+        // Home button (also when coming back from another app): the home screen, page 1.
+        if (com.seniorenlauncher.util.HomeButton.isHomePress(intent)) com.seniorenlauncher.util.HomeButton.pressed()
     }
 
     private fun handleIntent(intent: Intent?) {

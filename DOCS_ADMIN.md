@@ -101,6 +101,9 @@ When the senior presses SOS (or a fall is detected):
 ### 🔔 Notifications and the back button
 - **"Clear all"** in the notifications screen also marks chats in Telegram, WhatsApp and similar apps as read, so they don't come back immediately.
 - The **back arrow** at the top of every screen goes straight to the home screen.
+- **Back button / gesture:** goes one screen back. On the senior's phone (Senioren Launcher is the Home app), Back on the home screen goes to page 1 and then does nothing, so the senior can't leave the launcher by accident. On a helper's phone it closes the app as usual.
+- **Home button:** always returns to the home screen, page 1, also from inside the launcher (except during an SOS or a ringing call).
+- **Setup wizard:** Back goes to the previous step.
 
 ### 🧹 Tidy up
 *Settings* → **Tidy up** (also a setup step): after the screen has been off for 10 minutes, the launcher returns to the home screen and closes apps the senior no longer uses. Apps that play sound, navigate or are in a call stay open, as do the most-used apps and the apps you choose under **"Apps to keep open"**.
