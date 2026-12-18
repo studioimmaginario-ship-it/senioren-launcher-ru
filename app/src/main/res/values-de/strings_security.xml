@@ -12,5 +12,5 @@
     <string name="pin_weak">Diese PIN ist zu leicht zu erraten. Wählen Sie eine andere.</string>
     <string name="pin_same">Das ist die aktuelle PIN. Wählen Sie eine andere.</string>
     <string name="pin_factory_hint">Es wurde noch keine PIN gewählt: Geben Sie die Werks-PIN 1234 ein.</string>
-    <string name="pin_changed_nanny">Nutzen Sie die App Senioren Launcher Nanny? Geben Sie die neue PIN auch dort unter Helfer-PIN ein. Bis dahin werden die Befehle der Nanny abgelehnt.</string>
+    <string name="pin_changed_nanny">Ihre SOS-Kontakte haben eine Nachricht erhalten, dass die PIN geändert wurde (ohne die PIN selbst). Nutzen Sie die App Senioren Launcher Nanny? Geben Sie die neue PIN auch dort unter Helfer-PIN ein. Bis dahin werden die Befehle der Nanny abgelehnt.</string>
 </resources>

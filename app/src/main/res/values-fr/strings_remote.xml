@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Replies to remote commands (SMS / Telegram), in the phone's language. The emoji at the start
-     of some lines (📍 🔋 🔊 🔕 📅 ⏰ 📶 ☎️ 💾 🛡️ 🔑 🔒 ⬆️) are read by the Nanny app: keep them. -->
+     of some lines (📍 🔋 🔊 🔕 📅 ⏰ 📶 ☎️ 💾 🛡️ 🔑 🔐 🔒 ⬆️) are read by the Nanny app: keep them. -->
 <resources>
     <string name="rc_on">ACTIVÉ</string>
     <string name="rc_off">DÉSACTIVÉ</string>
@@ -114,4 +114,5 @@
     <string name="rc_help_3">Commandes 3 :\n#SLOT [ON/OFF], #PIN [code], #VOORRAAD [nom] [quantité], #CONTACT [nom] [numéro], #VOLUME [0-10], #HELDER [1-10]</string>
     <string name="rc_help_4">Commandes 4 :\n#BLOKKEER [numéro], #SCHERM_TIJD [1/2/5/MAX], #LAATSTE_OPROEP, #SOS_NU, #SOS_BALK [ON/OFF], #RESTART, #UPGRADE, #AGENDA_VANDAAG, #WEKKERS_LIJST, #VOLUME_MEDIA [0-10], #NETWERK, #RADIO_STOP</string>
     <string name="rc_sos_bar">Barre SOS</string>
+    <string name="rc_pin_changed_on_phone">🔐 Le PIN de l\'aidant de ce téléphone a été modifié dans les paramètres. Vous utilisez l\'appli Nanny ? Saisissez-y le nouveau PIN, sous PIN de l\'aidant.</string>
 </resources>

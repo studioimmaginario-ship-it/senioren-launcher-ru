@@ -156,8 +156,15 @@ class SettingsViewModel : ViewModel() {
         viewModelScope.launch { repository.setPinCode(pin) }
     }
 
-    /** Saves the new PIN and returns once it is stored. */
-    suspend fun savePinCode(pin: String) = repository.setPinCode(pin)
+    /** Saves the new PIN and returns once it is stored; then tells the SOS contacts (and their Nanny app). */
+    suspend fun savePinCode(pin: String) {
+        repository.setPinCode(pin)
+        val context = LauncherApp.instance.applicationContext
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            try { com.seniorenlauncher.remote.PinChangeNotice.send(context) }
+            catch (e: Exception) { android.util.Log.w("SettingsViewModel", "PIN change notice", e) }
+        }
+    }
 
     fun toggleTelegramCallsAll() {
         viewModelScope.launch { repository.setTelegramCallsAll(!settings.value.telegramCallsAll) }

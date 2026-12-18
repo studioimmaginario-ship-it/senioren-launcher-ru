@@ -12,5 +12,5 @@
     <string name="pin_weak">Ce PIN est trop facile à deviner. Choisissez-en un autre.</string>
     <string name="pin_same">C\'est le PIN actuel. Choisissez-en un autre.</string>
     <string name="pin_factory_hint">Aucun PIN n\'a encore été choisi : saisissez le PIN d\'usine 1234.</string>
-    <string name="pin_changed_nanny">Vous utilisez l\'appli Senioren Launcher Nanny ? Saisissez-y aussi le nouveau PIN, sous PIN de l\'aidant. D\'ici là, les commandes de la Nanny sont refusées.</string>
+    <string name="pin_changed_nanny">Vos contacts SOS ont reçu un message indiquant que le PIN a changé (sans le PIN lui-même). Vous utilisez l\'appli Senioren Launcher Nanny ? Saisissez-y aussi le nouveau PIN, sous PIN de l\'aidant. D\'ici là, les commandes de la Nanny sont refusées.</string>
 </resources>
