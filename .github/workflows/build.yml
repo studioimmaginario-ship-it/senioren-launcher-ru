@@ -1,46 +1,55 @@
-name: Build & Release Android APK
+# Checks every pull request and every push to dev: the release build compiles (R8 included), the unit
+# tests pass, and the database schema in app/schemas is committed.
+# It publishes nothing: releases are made by hand with the signed APK (gh release create). The old
+# workflow put a debug-signed APK on the same vX.Y.Z tag as a pre-release, which the self-update
+# cannot install.
+name: Build and test
 
 on:
+  pull_request:
+    branches: [dev, main]
   push:
-    branches: [ "main" ]
+    branches: [dev]
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    timeout-minutes: 45
     steps:
-    - uses: actions/checkout@v4
-    
-    - name: Set up JDK 17
-      uses: actions/setup-java@v4
-      with:
-        java-version: '17'
-        distribution: 'temurin'
-        cache: gradle
+      - uses: actions/checkout@v4
 
-    - name: Grant execute permission for gradlew
-      run: chmod +x gradlew
+      # gradle/gradle-daemon-jvm.properties asks for JetBrains JDK 21.
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: jetbrains
 
-    - name: Get Version Name
-      id: get_version
-      run: |
-        VERSION_NAME=$(grep "versionName =" app/build.gradle.kts | awk -F'"' '{print $2}')
-        echo "VERSION_NAME=$VERSION_NAME" >> $GITHUB_ENV
-        echo "version=$VERSION_NAME" >> $GITHUB_OUTPUT
+      - uses: gradle/actions/setup-gradle@v4
 
-    - name: Build Debug APK
-      run: ./gradlew assembleDebug
+      - name: Release build (unsigned) and unit tests
+        run: ./gradlew --no-daemon :app:assembleRelease :app:testDebugUnitTest
 
-    - name: Create Release
-      uses: softprops/action-gh-release@v2
-      with:
-        tag_name: v${{ env.VERSION_NAME }}
-        name: Release ${{ env.VERSION_NAME }}
-        draft: false
-        prerelease: true
-        generate_release_notes: true
-        files: app/build/outputs/apk/debug/app-debug.apk
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Database schema is committed
+        run: |
+          if [ -n "$(git status --porcelain -- app/schemas)" ]; then
+            echo "::error::The Room schema changed. Raise DB_VERSION, add a migration and commit app/schemas (see app/src/main/java/com/seniorenlauncher/data/db/Migrations.kt)."
+            git status --porcelain -- app/schemas
+            git diff -- app/schemas | head -80
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-reports
+          path: app/build/reports/tests/
+          if-no-files-found: ignore
+          retention-days: 14
