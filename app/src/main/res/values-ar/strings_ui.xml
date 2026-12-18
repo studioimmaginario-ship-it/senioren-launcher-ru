@@ -554,7 +554,6 @@
     <string name="neem_nu_in">تناول الآن: %1$s (%2$s)</string>
     <string name="valdetectie_actief">اكتشاف السقوط مفعّل</string>
     <string name="sos_alarm_actief">إنذار SOS مفعّل</string>
-    <string name="uw_locatie_is_verzonden_en">تم إرسال موقعك ويجري طلب المساعدة.</string>
     <string name="sionro_noodgeval_ik_heb_direct">Sionro طوارئ! أحتاج إلى مساعدة فورية. الموقع: %1$s</string>
     <string name="sionro_noodgeval_ik_heb_direct_2">Sionro طوارئ! أحتاج إلى مساعدة فورية. تعذّر تحديد الموقع الدقيق.</string>
     <string name="stappenteller_actief">عدّاد الخطوات مفعّل</string>

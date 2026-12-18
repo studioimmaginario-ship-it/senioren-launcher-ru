@@ -554,7 +554,6 @@
     <string name="neem_nu_in">Prenez maintenant : %1$s (%2$s)</string>
     <string name="valdetectie_actief">Détection de chute active</string>
     <string name="sos_alarm_actief">ALARME SOS ACTIVE</string>
-    <string name="uw_locatie_is_verzonden_en">Votre position a été envoyée et l\'aide est appelée.</string>
     <string name="sionro_noodgeval_ik_heb_direct">Sionro URGENCE ! J\'ai besoin d\'aide immédiatement. Position : %1$s</string>
     <string name="sionro_noodgeval_ik_heb_direct_2">Sionro URGENCE ! J\'ai besoin d\'aide immédiatement. Impossible de déterminer la position exacte.</string>
     <string name="stappenteller_actief">Compteur de pas actif</string>

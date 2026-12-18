@@ -554,7 +554,6 @@
     <string name="neem_nu_in">Jetzt einnehmen: %1$s (%2$s)</string>
     <string name="valdetectie_actief">Sturzerkennung aktiv</string>
     <string name="sos_alarm_actief">SOS-ALARM AKTIV</string>
-    <string name="uw_locatie_is_verzonden_en">Ihr Standort wurde gesendet und Hilfe wird gerufen.</string>
     <string name="sionro_noodgeval_ik_heb_direct">Sionro NOTFALL! Ich brauche sofort Hilfe. Standort: %1$s</string>
     <string name="sionro_noodgeval_ik_heb_direct_2">Sionro NOTFALL! Ich brauche sofort Hilfe. Genauer Standort konnte nicht bestimmt werden.</string>
     <string name="stappenteller_actief">Schrittzähler aktiv</string>

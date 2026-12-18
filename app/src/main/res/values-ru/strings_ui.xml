@@ -554,7 +554,6 @@
     <string name="neem_nu_in">Примите сейчас: %1$s (%2$s)</string>
     <string name="valdetectie_actief">Обнаружение падения активно</string>
     <string name="sos_alarm_actief">СИГНАЛ SOS АКТИВЕН</string>
-    <string name="uw_locatie_is_verzonden_en">Ваше местоположение отправлено, помощь вызывается.</string>
     <string name="sionro_noodgeval_ik_heb_direct">Sionro ЭКСТРЕННЫЙ СЛУЧАЙ! Мне срочно нужна помощь. Местоположение: %1$s</string>
     <string name="sionro_noodgeval_ik_heb_direct_2">Sionro ЭКСТРЕННЫЙ СЛУЧАЙ! Мне срочно нужна помощь. Не удалось определить точное местоположение.</string>
     <string name="stappenteller_actief">Счётчик шагов активен</string>
