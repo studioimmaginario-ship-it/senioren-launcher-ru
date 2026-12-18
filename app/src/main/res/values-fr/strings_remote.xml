@@ -11,6 +11,9 @@
     <string name="rc_wifi_error">❌ Erreur Wi-Fi</string>
     <string name="rc_bt_no_permission">❌ Pas d\'autorisation Bluetooth</string>
     <string name="rc_bt_error">❌ Erreur Bluetooth</string>
+    <string name="rc_switch_refused">❌ Android ne permet pas au launcher d\'activer ou de désactiver %1$s sur ce téléphone</string>
+    <string name="rc_silent_no_dnd">❌ Mode silencieux : le launcher n\'a pas accès à « Ne pas déranger »</string>
+    <string name="rc_command_failed">❌ %1$s a échoué</string>
     <string name="rc_callback_phone">✅ Le téléphone vous rappelle maintenant...</string>
     <string name="rc_callback_tg">✅ Le téléphone vous rappelle maintenant via Telegram...</string>
     <string name="rc_call_no_permission">❌ Appel impossible : pas d\'autorisation</string>

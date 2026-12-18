@@ -116,8 +116,8 @@ Herstel instellingen of pas het toestel aan op afstand.
 
 | Commando | Uitleg & Voorbeeld |
 |:---|:---|
-| **`#WIFI AAN/UIT`** | Schakelt WiFi in of uit. |
-| **`#BT AAN/UIT`** | Schakelt Bluetooth in of uit (voor gehoorapparaten). |
+| **`#WIFI AAN/UIT`** | Schakelt WiFi in of uit. Android 10+ laat apps dat niet doen: het antwoord zegt dat dan. |
+| **`#BT AAN/UIT`** | Schakelt Bluetooth in of uit (voor gehoorapparaten). Android 13+ laat apps dat niet doen: het antwoord zegt dat dan. |
 | **`#STIL AAN/UIT`** | Schakelt de stille modus (Niet Storen) in of uit. |
 | **`#VOLUME [0-10]`** | Zet het belvolume op een schaal van 0 tot 10. *Voorbeeld: `#VOLUME 8`* |
 | **`#VOLUME_MEDIA [0-10]`** | Zet het volume voor muziek/radio. *Voorbeeld: `#VOLUME_MEDIA 5`* |

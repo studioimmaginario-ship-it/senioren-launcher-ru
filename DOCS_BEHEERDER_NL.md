@@ -131,8 +131,8 @@ Stuur een SMS naar de senior met een van de volgende codes. De app reageert dire
 | | `#ALARM [tekst]` | Activeer een luid alarm met een boodschap. |
 | **Instellingen** | `#VOLUME [1-15]` | Pas het belvolume aan (bijv. `#VOLUME 15`). |
 | | `#HELDER [1-100]` | Pas de schermhelderheid aan. |
-| | `#WIFI AAN` / `#WIFI UIT` | Beheer de internetverbinding. |
-| | `#STIL AAN` / `#STIL UIT` | Schakel de stille modus (Niet Storen). |
+| | `#WIFI AAN` / `#WIFI UIT` | Beheer de internetverbinding. Android 10 en nieuwer laat apps wifi niet schakelen: het antwoord zegt dat dan. |
+| | `#STIL AAN` / `#STIL UIT` | Schakel de stille modus (Niet Storen). Vraagt toegang tot Niet storen voor de launcher, anders meldt het antwoord dat die ontbreekt. |
 | **Beheer** | `#PRIVACY` | Ontvang een overzicht van de privacy-instellingen. |
 | | `#UPGRADE` | Installeer nu de nieuwste versie (PIN nodig); u krijgt antwoord als het klaar is. `#UPDATE_CHECK` doet hetzelfde. Commando's werken ook als Telegram-bericht, zie [COMMANDS_NL.md](COMMANDS_NL.md). |
 | | `#RESTART` | Herstart de launcher app. |

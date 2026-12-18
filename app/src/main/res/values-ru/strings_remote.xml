@@ -11,6 +11,9 @@
     <string name="rc_wifi_error">❌ Ошибка Wi-Fi</string>
     <string name="rc_bt_no_permission">❌ Нет разрешения на Bluetooth</string>
     <string name="rc_bt_error">❌ Ошибка Bluetooth</string>
+    <string name="rc_switch_refused">❌ Android не даёт лаунчеру включать и выключать %1$s на этом телефоне</string>
+    <string name="rc_silent_no_dnd">❌ Беззвучный режим: у лаунчера нет доступа к режиму «Не беспокоить»</string>
+    <string name="rc_command_failed">❌ %1$s: не удалось выполнить</string>
     <string name="rc_callback_phone">✅ Телефон сейчас Вам перезвонит...</string>
     <string name="rc_callback_tg">✅ Телефон сейчас перезвонит Вам через Telegram...</string>
     <string name="rc_call_no_permission">❌ Не удалось позвонить: нет разрешения</string>

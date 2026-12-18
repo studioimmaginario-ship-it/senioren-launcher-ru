@@ -94,8 +94,8 @@ Restore settings the senior may have changed by accident.
 
 | Command | Action | Situation |
 |:---|:---|:---|
-| **`#WIFI ON/OFF`** | Enables or disables the WiFi receiver. | If WiFi was accidentally turned off. |
-| **`#BT ON/OFF`** | Enables or disables Bluetooth. | Useful for hearing aid connectivity. |
+| **`#WIFI ON/OFF`** | Enables or disables the WiFi receiver. Android 10+ does not let apps do this: the reply then says so. | If WiFi was accidentally turned off. |
+| **`#BT ON/OFF`** | Enables or disables Bluetooth. Android 13+ does not let apps do this: the reply then says so. | Useful for hearing aid connectivity. |
 | **`#STIL ON/OFF`** | Enables or disables "Do Not Disturb" (Silent Mode). | If the senior doesn't hear calls. |
 | **`#VOLUME [0-10]`**| Sets ringtone volume (scale 0-10). *Example: `#VOLUME 10`* | If the senior repeatedly misses calls. |
 | **`#VOLUME_MEDIA [0-10]`**| Sets music/radio volume. *Example: `#VOLUME_MEDIA 5`* | Remote volume adjustment for entertainment. |

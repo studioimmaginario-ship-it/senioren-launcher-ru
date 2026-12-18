@@ -11,6 +11,9 @@
     <string name="rc_wifi_error">❌ WLAN-Fehler</string>
     <string name="rc_bt_no_permission">❌ Keine Bluetooth-Berechtigung</string>
     <string name="rc_bt_error">❌ Bluetooth-Fehler</string>
+    <string name="rc_switch_refused">❌ Android lässt den Launcher %1$s auf diesem Telefon nicht ein- oder ausschalten</string>
+    <string name="rc_silent_no_dnd">❌ Stummmodus: Der Launcher hat keinen Zugriff auf „Nicht stören“</string>
+    <string name="rc_command_failed">❌ %1$s ist fehlgeschlagen</string>
     <string name="rc_callback_phone">✅ Das Telefon ruft Sie jetzt zurück...</string>
     <string name="rc_callback_tg">✅ Das Telefon ruft Sie jetzt über Telegram zurück...</string>
     <string name="rc_call_no_permission">❌ Anruf nicht möglich: keine Berechtigung</string>
