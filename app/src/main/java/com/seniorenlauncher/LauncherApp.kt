@@ -24,7 +24,12 @@ class LauncherApp : Application() {
         // direct zichtbaar zijn in het hoofdscherm (verschillende processen)
         database = Room.databaseBuilder(this, LauncherDatabase::class.java, "senioren_launcher.db")
             .enableMultiInstanceInvalidation()
-            .fallbackToDestructiveMigration()
+            // Upgrades keep the data: every version change has a migration (see data/db/Migrations.kt).
+            .addMigrations(*com.seniorenlauncher.data.db.DB_MIGRATIONS)
+            // Only versions older than this fork (none of its installs has one) and downgrades, which
+            // happen only by hand (the updater refuses older versions), may still start empty.
+            .fallbackToDestructiveMigrationFrom(true, 1, 2, 3, 4, 5, 6, 7, 8)
+            .fallbackToDestructiveMigrationOnDowngrade(true)
             .build()
         
         settingsRepository = SettingsRepository(this)

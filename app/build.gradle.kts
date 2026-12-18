@@ -7,6 +7,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
+    id("androidx.room")
 }
 
 android {
@@ -93,6 +94,11 @@ kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
+}
+
+// Room writes the schema of every database version here; commit it (see data/db/Migrations.kt).
+room {
+    schemaDirectory("$projectDir/schemas")
 }
 
 // Downloads the prebuilt TDLib (libtdjson.so) at a pinned version and verifies its SHA-256.
