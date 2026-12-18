@@ -413,9 +413,10 @@ fun PermissionRow(
                     color = if (isGranted) Color(0xFF1B5E20) else Color(0xFF991B1B)
                 )
                 Text(
-                    description, 
-                    fontSize = if (isSenior) 18.sp else 14.sp, 
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    description,
+                    fontSize = if (isSenior) 18.sp else 14.sp,
+                    // Dark grey: the card is light green/red in every theme (the theme's grey is for dark backgrounds).
+                    color = Color(0xFF374151),
                     lineHeight = if (isSenior) 24.sp else 18.sp
                 )
             }
