@@ -217,7 +217,7 @@ fun BigButton(
 val LocalGoHome = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
 
 @Composable
-fun ScreenHeader(title: String, onBack: () -> Unit) {
+fun ScreenHeader(title: String, onBack: () -> Unit, compact: Boolean = false) {
     val goHome = LocalGoHome.current
     // The status bar is hidden; drop the back button just below a camera hole on the left or in the middle.
     val cutout = rememberTopCutout()
@@ -225,19 +225,19 @@ fun ScreenHeader(title: String, onBack: () -> Unit) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = 16.dp, top = topPad),
+            .padding(bottom = if (compact) 4.dp else 16.dp, top = topPad),
         color = Color.Transparent
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 72.dp),
+                .heightIn(min = if (compact) 52.dp else 72.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(
                 onClick = { (goHome ?: onBack)() },
-                modifier = Modifier.size(64.dp),
-                shape = RoundedCornerShape(28.dp),
+                modifier = if (compact) Modifier.size(width = 64.dp, height = 48.dp) else Modifier.size(64.dp),
+                shape = RoundedCornerShape(if (compact) 20.dp else 28.dp),
                 color = Color(0xFF1E293B), // Slate 800
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
             ) {
@@ -245,7 +245,7 @@ fun ScreenHeader(title: String, onBack: () -> Unit) {
                     androidx.compose.material3.Icon(
                         androidx.compose.material.icons.Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = com.seniorenlauncher.util.i18n(com.seniorenlauncher.R.string.terug),
-                        modifier = Modifier.size(44.dp),
+                        modifier = Modifier.size(if (compact) 34.dp else 44.dp),
                         tint = Color.White
                     )
                 }

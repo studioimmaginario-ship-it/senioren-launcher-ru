@@ -575,4 +575,7 @@
     <string name="home_add_contact">Контакт</string>
     <string name="contact_call_confirm">Позвонить: %1$s?</string>
     <string name="contact_tiles_max">На главный экран можно добавить не больше %1$d контактов.</string>
+    <string name="set_contact_photos">Фото в контактах</string>
+    <string name="set_contact_numbers">Номера в контактах</string>
+    <string name="set_favorite_star">Звезда избранного в контактах</string>
 </resources>

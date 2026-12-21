@@ -35,6 +35,10 @@ class SettingsViewModel : ViewModel() {
         viewModelScope.launch { repository.setFontSize(s) }
     }
 
+    fun toggleContactPhotos() { viewModelScope.launch { repository.setContactListOption("photos", !settings.value.showContactPhotos) } }
+    fun toggleFavoriteStar() { viewModelScope.launch { repository.setContactListOption("star", !settings.value.showFavoriteStar) } }
+    fun toggleContactNumbers() { viewModelScope.launch { repository.setContactListOption("numbers", !settings.value.showContactNumbers) } }
+
     fun updateButtonCornerRadius(r: Int) {
         viewModelScope.launch { repository.setButtonCornerRadius(r) }
     }

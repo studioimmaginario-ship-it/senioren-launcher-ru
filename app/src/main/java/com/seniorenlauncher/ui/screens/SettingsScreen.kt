@@ -53,6 +53,9 @@ fun SettingsScreen(vm: SettingsViewModel, onNavigate: (String) -> Unit, onBack: 
         onUpdateLayout = { vm.updateLayout(it) },
         onUpdateFontSize = { vm.updateFontSize(it) },
         onUpdateButtonCorner = { vm.updateButtonCornerRadius(it) },
+        onToggleContactPhotos = { vm.toggleContactPhotos() },
+        onToggleFavoriteStar = { vm.toggleFavoriteStar() },
+        onToggleContactNumbers = { vm.toggleContactNumbers() },
         onToggleNightMode = { vm.toggleNightMode() },
         onUpdateLanguage = { vm.updateLanguage(it) },
         onToggleAppVisibility = { vm.toggleAppVisibility(it) },
@@ -100,6 +103,9 @@ fun SettingsScreenContent(
     onSetKeepOpenApps: (Set<String>) -> Unit = {},
     onToggleSosBar: () -> Unit = {},
     onUpdateButtonCorner: (Int) -> Unit = {},
+    onToggleContactPhotos: () -> Unit = {},
+    onToggleFavoriteStar: () -> Unit = {},
+    onToggleContactNumbers: () -> Unit = {},
     onSetPin: suspend (String) -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -351,6 +357,20 @@ fun SettingsScreenContent(
                 SettToggle(i18n(R.string.automatische_nachtmodus), settings.nightModeAuto) { 
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onToggleNightMode() 
+                }
+
+                // Contacts list
+                SettToggle(i18n(R.string.set_contact_photos), settings.showContactPhotos) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onToggleContactPhotos()
+                }
+                SettToggle(i18n(R.string.set_contact_numbers), settings.showContactNumbers) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onToggleContactNumbers()
+                }
+                SettToggle(i18n(R.string.set_favorite_star), settings.showFavoriteStar) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onToggleFavoriteStar()
                 }
             }
 

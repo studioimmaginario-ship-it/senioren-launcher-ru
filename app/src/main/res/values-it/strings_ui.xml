@@ -247,8 +247,8 @@
     <string name="noodnummer_bellen">CHIAMARE IL NUMERO DI EMERGENZA?</string>
     <string name="weet_u_zeker_dat_u_2">Vuoi davvero chiamare il 112?</string>
     <string name="ja_bel_nu">SÌ, CHIAMA ORA</string>
-    <string name="zoek_op_naam_of_nummer">Cerca per nome o numero...</string>
-    <string name="nieuw_contact_toevoegen">AGGIUNGI NUOVO CONTATTO</string>
+    <string name="zoek_op_naam_of_nummer">Cerca</string>
+    <string name="nieuw_contact_toevoegen">Nuovo</string>
     <string name="stel_in_als_standaard_beller">Imposta come app Telefono predefinita.</string>
     <string name="fix">RISOLVI</string>
     <string name="foto_bekijken">Guarda foto</string>
@@ -575,4 +575,7 @@
     <string name="home_add_contact">Contatto</string>
     <string name="contact_call_confirm">Chiamare %1$s?</string>
     <string name="contact_tiles_max">Puoi mettere al massimo %1$d contatti sulla Home.</string>
+    <string name="set_contact_photos">Foto nei contatti</string>
+    <string name="set_contact_numbers">Numero di telefono nei contatti</string>
+    <string name="set_favorite_star">Stella preferiti nei contatti</string>
 </resources>

@@ -575,4 +575,7 @@
     <string name="home_add_contact">Contact</string>
     <string name="contact_call_confirm">%1$s bellen?</string>
     <string name="contact_tiles_max">Je kunt maximaal %1$d contacten op het startscherm zetten.</string>
+    <string name="set_contact_photos">Foto in contacten</string>
+    <string name="set_contact_numbers">Telefoonnummer in contacten</string>
+    <string name="set_favorite_star">Favorietenster in contacten</string>
 </resources>

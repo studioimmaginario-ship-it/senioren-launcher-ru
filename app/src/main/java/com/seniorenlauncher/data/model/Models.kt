@@ -45,7 +45,13 @@ data class AppSettings(
     /** The red SOS bar at the bottom of Home. While it is hidden the SOS tile stays on Home ([visibleAppsWithSos]). */
     val sosBarVisible: Boolean = true,
     /** Corner radius of the big Home buttons in dp (0 = square, 40 = the original round look). */
-    val buttonCornerRadius: Int = 40
+    val buttonCornerRadius: Int = 40,
+    /** Contacts list: show the contact's photo (or initial). Off = name only, more contacts on screen. */
+    val showContactPhotos: Boolean = false,
+    /** Contacts list: show the favourite star. Off by default: one tap on it removed a favourite / SOS contact. */
+    val showFavoriteStar: Boolean = false,
+    /** Contacts list: show the phone number under the name (small). */
+    val showContactNumbers: Boolean = true
 )
 
 /** The id of the 🆘 tile on Home. */

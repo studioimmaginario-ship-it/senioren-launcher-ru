@@ -22,6 +22,9 @@ class SettingsRepository(private val context: Context) {
         val LAYOUT = stringPreferencesKey("layout")
         val FONT_SIZE = intPreferencesKey("font_size")
         val BUTTON_CORNER = intPreferencesKey("button_corner")
+        val SHOW_CONTACT_PHOTOS = booleanPreferencesKey("show_contact_photos")
+        val SHOW_FAVORITE_STAR = booleanPreferencesKey("show_favorite_star")
+        val SHOW_CONTACT_NUMBERS = booleanPreferencesKey("show_contact_numbers")
         val LANGUAGE = stringPreferencesKey("language")
         val NIGHT_MODE_AUTO = booleanPreferencesKey("night_mode_auto")
         val FALL_DETECTION = booleanPreferencesKey("fall_detection")
@@ -99,7 +102,10 @@ class SettingsRepository(private val context: Context) {
             tidyOnScreenOff = prefs[TIDY_SCREEN_OFF] ?: true,
             keepOpenApps = prefs[KEEP_OPEN_APPS]?.split(",")?.filter { it.isNotEmpty() }?.toSet() ?: emptySet(),
             sosBarVisible = prefs[SOS_BAR_VISIBLE] ?: true,
-            buttonCornerRadius = prefs[BUTTON_CORNER] ?: 40
+            buttonCornerRadius = prefs[BUTTON_CORNER] ?: 40,
+            showContactPhotos = prefs[SHOW_CONTACT_PHOTOS] ?: false,
+            showFavoriteStar = prefs[SHOW_FAVORITE_STAR] ?: false,
+            showContactNumbers = prefs[SHOW_CONTACT_NUMBERS] ?: true
         )
     }
 
@@ -223,6 +229,15 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setFontSize(size: Int) {
         context.dataStore.edit { it[FONT_SIZE] = size }
+    }
+
+    suspend fun setContactListOption(key: String, value: Boolean) {
+        val k = when (key) {
+            "photos" -> SHOW_CONTACT_PHOTOS
+            "star" -> SHOW_FAVORITE_STAR
+            else -> SHOW_CONTACT_NUMBERS
+        }
+        context.dataStore.edit { it[k] = value }
     }
 
     suspend fun setButtonCornerRadius(radius: Int) {

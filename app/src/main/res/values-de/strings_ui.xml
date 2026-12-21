@@ -575,4 +575,7 @@
     <string name="home_add_contact">Kontakt</string>
     <string name="contact_call_confirm">%1$s anrufen?</string>
     <string name="contact_tiles_max">Du kannst höchstens %1$d Kontakte auf den Startbildschirm legen.</string>
+    <string name="set_contact_photos">Fotos in Kontakten</string>
+    <string name="set_contact_numbers">Telefonnummern in Kontakten</string>
+    <string name="set_favorite_star">Favoritenstern in Kontakten</string>
 </resources>

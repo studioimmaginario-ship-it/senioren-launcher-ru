@@ -575,4 +575,7 @@
     <string name="home_add_contact">Contact</string>
     <string name="contact_call_confirm">Appeler %1$s ?</string>
     <string name="contact_tiles_max">Vous pouvez mettre au maximum %1$d contacts sur l\'écran d\'accueil.</string>
+    <string name="set_contact_photos">Photos dans les contacts</string>
+    <string name="set_contact_numbers">Numéros dans les contacts</string>
+    <string name="set_favorite_star">Étoile favoris dans les contacts</string>
 </resources>

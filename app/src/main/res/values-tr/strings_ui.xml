@@ -575,4 +575,7 @@
     <string name="home_add_contact">Kişi</string>
     <string name="contact_call_confirm">%1$s aransın mı?</string>
     <string name="contact_tiles_max">Ana ekrana en fazla %1$d kişi ekleyebilirsiniz.</string>
+    <string name="set_contact_photos">Kişilerde fotoğraf</string>
+    <string name="set_contact_numbers">Kişilerde telefon numarası</string>
+    <string name="set_favorite_star">Kişilerde favori yıldızı</string>
 </resources>

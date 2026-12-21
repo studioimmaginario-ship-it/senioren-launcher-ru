@@ -575,4 +575,7 @@
     <string name="home_add_contact">جهة اتصال</string>
     <string name="contact_call_confirm">الاتصال بـ %1$s؟</string>
     <string name="contact_tiles_max">يمكنك وضع %1$d جهات اتصال كحد أقصى على الشاشة الرئيسية.</string>
+    <string name="set_contact_photos">الصور في جهات الاتصال</string>
+    <string name="set_contact_numbers">أرقام الهواتف في جهات الاتصال</string>
+    <string name="set_favorite_star">نجمة المفضلة في جهات الاتصال</string>
 </resources>
