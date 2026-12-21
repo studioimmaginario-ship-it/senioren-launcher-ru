@@ -62,7 +62,8 @@ class HomeViewModel : ViewModel() {
                 name = it.name,
                 emoji = if (it.id == "weather" && weatherData != null) getHomeWeatherEmoji(weatherData.iconUrl) else it.emoji,
                 icon = null,
-                vectorIcon = if (it.id == "bluetooth") Icons.Default.Bluetooth else null,
+                vectorIcon = null,
+                iconRes = if (it.id == "weather" && weatherData != null) TileIcons.forWeather(weatherData.iconUrl) else TileIcons.forTile(it.id),
                 color = Color(it.color),
                 weatherOverlay = if (it.id == "weather" && weatherData != null) "${weatherData.temp.toInt()}°" else null
             )
@@ -77,6 +78,7 @@ class HomeViewModel : ViewModel() {
                     name = entry.name,
                     emoji = if (photo == null) "👤" else null,
                     icon = photo,
+                    iconRes = if (photo == null) com.seniorenlauncher.R.drawable.ic_tile_contact else null,
                     vectorIcon = null,
                     color = Color(0xFF38A169)
                 )

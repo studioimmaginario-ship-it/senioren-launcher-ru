@@ -320,6 +320,7 @@ fun HomeScreenContent(
                             emoji = app.emoji,
                             icon = app.icon,
                             vectorIcon = app.vectorIcon,
+                            iconRes = app.iconRes,
                             label = app.name,
                             color = app.color,
                             small = settings.layout == LayoutType.GRID_3x4,
@@ -359,6 +360,7 @@ fun HomeScreenContent(
                     item {
                         BigButton(
                             emoji = "➕",
+                            iconRes = com.seniorenlauncher.R.drawable.ic_tile_add,
                             label = i18n(R.string.toevoegen),
                             color = Color(0xFF718096),
                             small = settings.layout == LayoutType.GRID_3x4,

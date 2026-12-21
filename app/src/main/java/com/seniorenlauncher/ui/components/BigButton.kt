@@ -46,6 +46,7 @@ fun BigButton(
     emoji: String? = null,
     icon: Drawable? = null,
     vectorIcon: ImageVector? = null,
+    iconRes: Int? = null,
     label: String, 
     color: Color, 
     onClick: () -> Unit,
@@ -123,6 +124,13 @@ fun BigButton(
                 if (vectorIcon != null) {
                     Icon(
                         imageVector = vectorIcon,
+                        contentDescription = null,
+                        modifier = Modifier.size(if (tight) 44.dp else 60.dp),
+                        tint = Color.White
+                    )
+                } else if (iconRes != null) {
+                    Icon(
+                        painter = androidx.compose.ui.res.painterResource(iconRes),
                         contentDescription = null,
                         modifier = Modifier.size(if (tight) 44.dp else 60.dp),
                         tint = Color.White

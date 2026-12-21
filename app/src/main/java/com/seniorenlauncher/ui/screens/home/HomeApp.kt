@@ -10,6 +10,8 @@ data class HomeApp(
     val emoji: String? = null,
     val icon: Drawable? = null,
     val vectorIcon: ImageVector? = null,
+    /** Drawable resource of the tile icon (Material Symbols, see TileIcons); wins over icon and emoji. */
+    val iconRes: Int? = null,
     val color: Color,
     val weatherOverlay: String? = null
 )
