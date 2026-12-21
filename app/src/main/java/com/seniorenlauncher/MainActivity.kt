@@ -146,7 +146,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            SeniorenLauncherTheme(appTheme = settings.theme, fontSize = settings.fontSize) {
+            SeniorenLauncherTheme(appTheme = settings.theme, fontSize = settings.fontSize, buttonCornerRadius = settings.buttonCornerRadius) {
                 // The status bar is hidden. The main app uses the top area itself and only moves what would
                 // sit under the camera hole (see rememberTopCutout); the setup wizard and the full-screen
                 // alarm/fall screens keep a plain band clear of the cutout.

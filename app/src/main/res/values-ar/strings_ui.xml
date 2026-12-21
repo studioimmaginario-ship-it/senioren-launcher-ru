@@ -571,4 +571,5 @@
     <string name="bluetooth_2">بلوتوث</string>
     <string name="sos">SOS</string>
     <string name="instellingen_2">الإعدادات</string>
+    <string name="button_corners">استدارة الأزرار</string>
 </resources>

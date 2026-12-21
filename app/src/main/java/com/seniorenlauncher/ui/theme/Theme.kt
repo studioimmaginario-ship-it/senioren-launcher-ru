@@ -1,5 +1,7 @@
 package com.seniorenlauncher.ui.theme
 
+import androidx.compose.ui.unit.dp
+
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.*
@@ -88,10 +90,14 @@ val LightColors = lightColorScheme(
     onErrorContainer = Color.White
 )
 
+/** Corner radius of the big buttons, set in Settings (see AppSettings.buttonCornerRadius). */
+val LocalButtonCorner = androidx.compose.runtime.staticCompositionLocalOf { 40.dp }
+
 @Composable
 fun SeniorenLauncherTheme(
     appTheme: AppTheme = AppTheme.CLASSIC, 
     fontSize: Int = 18,
+    buttonCornerRadius: Int = 40,
     dynamicColor: Boolean = false, // wallpaper colours made the UI pale and low-contrast
     content: @Composable () -> Unit
 ) {
@@ -115,7 +121,10 @@ fun SeniorenLauncherTheme(
         fontScale = currentDensity.fontScale * scaleFactor
     )
 
-    CompositionLocalProvider(LocalDensity provides customDensity) {
+    CompositionLocalProvider(
+        LocalDensity provides customDensity,
+        LocalButtonCorner provides buttonCornerRadius.dp
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = Typography(),

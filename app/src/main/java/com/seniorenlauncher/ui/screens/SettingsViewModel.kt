@@ -35,6 +35,10 @@ class SettingsViewModel : ViewModel() {
         viewModelScope.launch { repository.setFontSize(s) }
     }
 
+    fun updateButtonCornerRadius(r: Int) {
+        viewModelScope.launch { repository.setButtonCornerRadius(r) }
+    }
+
     fun updateLanguage(l: String) {
         viewModelScope.launch { repository.setLanguage(l) }
     }

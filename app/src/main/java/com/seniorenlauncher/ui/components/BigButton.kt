@@ -66,7 +66,7 @@ fun BigButton(
     
     val buttonHeight = heightOverride ?: if (small) 120.dp else 168.dp
     val tight = small || buttonHeight < 140.dp
-    val cornerRadius = 40.dp
+    val cornerRadius = com.seniorenlauncher.ui.theme.LocalButtonCorner.current
 
     Box(
         modifier = modifier

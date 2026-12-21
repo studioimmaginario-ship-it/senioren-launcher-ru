@@ -109,7 +109,7 @@ class TelegramCallActivity : ComponentActivity() {
         setContent {
             val settings by LauncherApp.instance.settingsRepository.settingsFlow.collectAsState(initial = AppSettings())
             val call by TgCallManager.current.collectAsState()
-            SeniorenLauncherTheme(appTheme = settings.theme, fontSize = settings.fontSize) {
+            SeniorenLauncherTheme(appTheme = settings.theme, fontSize = settings.fontSize, buttonCornerRadius = settings.buttonCornerRadius) {
                 val shown = call
                 LaunchedEffect(shown?.phase, shown?.speaker, shown?.cameraOn) {
                     updateProximity(shown)

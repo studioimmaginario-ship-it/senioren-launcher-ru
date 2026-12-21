@@ -571,4 +571,5 @@
     <string name="bluetooth_2">Bluetooth</string>
     <string name="sos">SOS</string>
     <string name="instellingen_2">Настройки</string>
+    <string name="button_corners">Скругление кнопок</string>
 </resources>

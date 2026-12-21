@@ -21,6 +21,7 @@ class SettingsRepository(private val context: Context) {
         val THEME = stringPreferencesKey("theme")
         val LAYOUT = stringPreferencesKey("layout")
         val FONT_SIZE = intPreferencesKey("font_size")
+        val BUTTON_CORNER = intPreferencesKey("button_corner")
         val LANGUAGE = stringPreferencesKey("language")
         val NIGHT_MODE_AUTO = booleanPreferencesKey("night_mode_auto")
         val FALL_DETECTION = booleanPreferencesKey("fall_detection")
@@ -97,7 +98,8 @@ class SettingsRepository(private val context: Context) {
             autoAnswerStarred = prefs[AUTO_ANSWER_STARRED] ?: false,
             tidyOnScreenOff = prefs[TIDY_SCREEN_OFF] ?: true,
             keepOpenApps = prefs[KEEP_OPEN_APPS]?.split(",")?.filter { it.isNotEmpty() }?.toSet() ?: emptySet(),
-            sosBarVisible = prefs[SOS_BAR_VISIBLE] ?: true
+            sosBarVisible = prefs[SOS_BAR_VISIBLE] ?: true,
+            buttonCornerRadius = prefs[BUTTON_CORNER] ?: 40
         )
     }
 
@@ -221,6 +223,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setFontSize(size: Int) {
         context.dataStore.edit { it[FONT_SIZE] = size }
+    }
+
+    suspend fun setButtonCornerRadius(radius: Int) {
+        context.dataStore.edit { it[BUTTON_CORNER] = radius.coerceIn(0, 40) }
     }
 
     suspend fun setLanguage(lang: String) {

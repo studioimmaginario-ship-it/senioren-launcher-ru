@@ -43,7 +43,9 @@ data class AppSettings(
     /** Apps the helper pinned: tidying never closes them. */
     val keepOpenApps: Set<String> = emptySet(),
     /** The red SOS bar at the bottom of Home. While it is hidden the SOS tile stays on Home ([visibleAppsWithSos]). */
-    val sosBarVisible: Boolean = true
+    val sosBarVisible: Boolean = true,
+    /** Corner radius of the big Home buttons in dp (0 = square, 40 = the original round look). */
+    val buttonCornerRadius: Int = 40
 )
 
 /** The id of the 🆘 tile on Home. */

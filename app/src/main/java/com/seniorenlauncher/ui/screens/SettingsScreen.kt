@@ -52,6 +52,7 @@ fun SettingsScreen(vm: SettingsViewModel, onNavigate: (String) -> Unit, onBack: 
         onUpdateTheme = { vm.updateTheme(it) },
         onUpdateLayout = { vm.updateLayout(it) },
         onUpdateFontSize = { vm.updateFontSize(it) },
+        onUpdateButtonCorner = { vm.updateButtonCornerRadius(it) },
         onToggleNightMode = { vm.toggleNightMode() },
         onUpdateLanguage = { vm.updateLanguage(it) },
         onToggleAppVisibility = { vm.toggleAppVisibility(it) },
@@ -98,6 +99,7 @@ fun SettingsScreenContent(
     onToggleTidy: () -> Unit = {},
     onSetKeepOpenApps: (Set<String>) -> Unit = {},
     onToggleSosBar: () -> Unit = {},
+    onUpdateButtonCorner: (Int) -> Unit = {},
     onSetPin: suspend (String) -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -328,6 +330,22 @@ fun SettingsScreenContent(
                         modifier = Modifier.weight(1f)
                     )
                     Text("A", fontSize = 32.sp, fontWeight = FontWeight.Bold)
+                }
+
+                Spacer(Modifier.height(16.dp))
+
+                // Corner radius of the big buttons: square on the left, round on the right.
+                Text(i18n(R.string.button_corners), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(28.dp).border(3.dp, Color.White, RoundedCornerShape(0.dp)))
+                    Slider(
+                        value = settings.buttonCornerRadius.toFloat(),
+                        onValueChange = { onUpdateButtonCorner(it.toInt()) },
+                        valueRange = 0f..40f,
+                        steps = 9,
+                        modifier = Modifier.weight(1f).padding(horizontal = 12.dp)
+                    )
+                    Box(Modifier.size(28.dp).border(3.dp, Color.White, RoundedCornerShape(14.dp)))
                 }
                 
                 SettToggle(i18n(R.string.automatische_nachtmodus), settings.nightModeAuto) { 

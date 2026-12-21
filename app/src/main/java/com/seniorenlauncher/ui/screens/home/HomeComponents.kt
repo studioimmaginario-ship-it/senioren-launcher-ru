@@ -359,7 +359,7 @@ fun HomeSOSButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth(),
-        shape = RoundedCornerShape(40.dp),
+        shape = RoundedCornerShape(com.seniorenlauncher.ui.theme.LocalButtonCorner.current),
         color = Color(0xFFEF4444),
         shadowElevation = 16.dp
     ) {
@@ -411,7 +411,7 @@ fun HomeStatusCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 24.dp, vertical = 12.dp),
-        shape = RoundedCornerShape(36.dp),
+        shape = RoundedCornerShape(com.seniorenlauncher.ui.theme.LocalButtonCorner.current * 0.9f),
         color = Color(0xFF10B981).copy(alpha = 0.15f),
         border = BorderStroke(1.dp, Color(0xFF10B981).copy(alpha = 0.3f))
     ) {
