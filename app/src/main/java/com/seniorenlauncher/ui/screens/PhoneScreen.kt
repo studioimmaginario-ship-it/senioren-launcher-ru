@@ -911,7 +911,7 @@ fun makeDirectCall(context: Context, number: String, allowTelegram: Boolean = tr
     placePhoneCall(context, number)
 }
 
-private fun placePhoneCall(context: Context, number: String) {
+internal fun placePhoneCall(context: Context, number: String) {
     // Emergency call: the call-back must ring even if the phone was on silent.
     val digits = number.filter { it.isDigit() }
     if (digits in setOf("112", "911", "999", "000", "110", "101", "102", "103", "15", "17", "18", "155", "190", "193", "197", "08", "100") ||

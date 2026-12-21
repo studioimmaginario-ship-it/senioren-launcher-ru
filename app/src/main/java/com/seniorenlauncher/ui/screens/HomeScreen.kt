@@ -3,6 +3,10 @@ import com.seniorenlauncher.R
 import com.seniorenlauncher.util.i18n
 
 import android.content.Intent
+import android.provider.ContactsContract
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -57,6 +61,14 @@ fun HomeScreen(onNavigate: (String) -> Unit, settingsVm: SettingsViewModel) {
     var showWifiDialog by remember { mutableStateOf(false) }
     var showBluetoothDialog by remember { mutableStateOf(false) }
     var showSOSCountdown by remember { mutableStateOf(false) }
+    var confirmCallFor by remember { mutableStateOf<String?>(null) }
+
+    // System contact picker for a new contact tile.
+    val pickContact = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val uri = result.data?.data ?: return@rememberLauncherForActivityResult
+        val entry = ContactTiles.readPicked(context, uri)
+        if (entry != null) settingsVm.addAppMappingsBulk(mapOf(ContactTiles.newId() to ContactTiles.encode(entry)))
+    }
 
     HomeScreenContent(
         settings = uiState.settings,
@@ -70,8 +82,22 @@ fun HomeScreen(onNavigate: (String) -> Unit, settingsVm: SettingsViewModel) {
         onSettingsClick = { showPinDialogForSettings = true },
         onWifiClick = { showWifiDialog = true },
         onBluetoothClick = { showBluetoothDialog = true },
-        onSOSClick = { showSOSCountdown = true }
+        onSOSClick = { showSOSCountdown = true },
+        onContactClick = { id -> confirmCallFor = id }
     )
+
+    confirmCallFor?.let { id ->
+        val entry = ContactTiles.decode(uiState.settings.appMappings[id])
+        if (entry == null) confirmCallFor = null
+        else ContactCallConfirmDialog(
+            name = entry.name,
+            onYes = {
+                confirmCallFor = null
+                placePhoneCall(context, entry.number)
+            },
+            onNo = { confirmCallFor = null }
+        )
+    }
 
     showTileOptionsFor?.let { tileId ->
         val ids = uiState.allVisibleApps.map { it.id }
@@ -119,7 +145,17 @@ fun HomeScreen(onNavigate: (String) -> Unit, settingsVm: SettingsViewModel) {
             onRemove = {
                 settingsVm.updateVisibleApps(uiState.settings.visibleApps - pickerAppId)
                 showAppPickerFor = null
-            }
+            },
+            onAddContact = if (pickerAppId == "new") ({
+                if (ContactTiles.count(uiState.settings) >= ContactTiles.MAX) {
+                    Toast.makeText(context, i18n(R.string.contact_tiles_max, ContactTiles.MAX), Toast.LENGTH_LONG).show()
+                } else {
+                    showAppPickerFor = null
+                    try {
+                        pickContact.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI))
+                    } catch (e: Exception) { }
+                }
+            }) else null
         )
     }
     
@@ -168,7 +204,8 @@ fun HomeScreenContent(
     onSettingsClick: () -> Unit,
     onWifiClick: () -> Unit,
     onBluetoothClick: () -> Unit,
-    onSOSClick: () -> Unit
+    onSOSClick: () -> Unit,
+    onContactClick: (String) -> Unit = {}
 ) {
     val context = LocalContext.current
     
@@ -300,6 +337,7 @@ fun HomeScreenContent(
                                     app.id == "bluetooth" -> onBluetoothClick()
                                     app.id == "remote_support" -> onNavigate("remote_support")
                                     app.id == "settings" -> onSettingsClick()
+                                    ContactTiles.isContactTile(app.id) -> onContactClick(app.id)
                                     app.id.startsWith("mapped_") -> {
                                         val pkg = settings.appMappings[app.id]
                                         if (pkg != null) AppLauncher.launchApp(context, pkg)

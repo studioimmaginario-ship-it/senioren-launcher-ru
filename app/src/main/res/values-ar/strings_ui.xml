@@ -572,4 +572,7 @@
     <string name="sos">SOS</string>
     <string name="instellingen_2">الإعدادات</string>
     <string name="button_corners">استدارة الأزرار</string>
+    <string name="home_add_contact">جهة اتصال</string>
+    <string name="contact_call_confirm">الاتصال بـ %1$s؟</string>
+    <string name="contact_tiles_max">يمكنك وضع %1$d جهات اتصال كحد أقصى على الشاشة الرئيسية.</string>
 </resources>

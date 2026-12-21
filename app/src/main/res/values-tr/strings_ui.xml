@@ -572,4 +572,7 @@
     <string name="sos">SOS</string>
     <string name="instellingen_2">Ayarlar</string>
     <string name="button_corners">Düğme köşeleri</string>
+    <string name="home_add_contact">Kişi</string>
+    <string name="contact_call_confirm">%1$s aransın mı?</string>
+    <string name="contact_tiles_max">Ana ekrana en fazla %1$d kişi ekleyebilirsiniz.</string>
 </resources>

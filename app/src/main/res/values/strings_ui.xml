@@ -572,4 +572,7 @@
     <string name="sos">SOS</string>
     <string name="instellingen_2">Instellingen</string>
     <string name="button_corners">Afronding knoppen</string>
+    <string name="home_add_contact">Contact</string>
+    <string name="contact_call_confirm">%1$s bellen?</string>
+    <string name="contact_tiles_max">Je kunt maximaal %1$d contacten op het startscherm zetten.</string>
 </resources>

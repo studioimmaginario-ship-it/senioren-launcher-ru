@@ -67,8 +67,23 @@ class HomeViewModel : ViewModel() {
                 weatherOverlay = if (it.id == "weather" && weatherData != null) "${weatherData.temp.toInt()}°" else null
             )
         }
+        val contactTiles = settings.appMappings.keys
+            .filter { ContactTiles.isContactTile(it) && it in settings.visibleApps }
+            .mapNotNull { id ->
+                val entry = ContactTiles.decode(settings.appMappings[id]) ?: return@mapNotNull null
+                val photo = ContactTiles.loadPhoto(context, entry.photoUri)
+                HomeApp(
+                    id = id,
+                    name = entry.name,
+                    emoji = if (photo == null) "👤" else null,
+                    icon = photo,
+                    vectorIcon = null,
+                    color = Color(0xFF38A169)
+                )
+            }
+
         val order = settings.appOrder
-        return (visibleStandardApps + mappedApps).distinctBy { it.id }
+        return (visibleStandardApps + mappedApps + contactTiles).distinctBy { it.id }
             .sortedBy { app -> order.indexOf(app.id).let { if (it < 0) Int.MAX_VALUE else it } }
     }
 

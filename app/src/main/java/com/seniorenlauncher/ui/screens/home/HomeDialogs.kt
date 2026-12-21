@@ -214,7 +214,8 @@ fun AppPickerDialog(
     appId: String,
     onDismiss: () -> Unit,
     onAppsSelected: (List<String>) -> Unit,
-    onRemove: () -> Unit
+    onRemove: () -> Unit,
+    onAddContact: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     val installedApps by produceState<List<InstalledApp>>(initialValue = emptyList(), context) {
@@ -253,7 +254,7 @@ fun AppPickerDialog(
             Column(Modifier.padding(24.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text(i18n(R.string.kies_apps), fontSize = 24.sp, fontWeight = FontWeight.Black, color = Color.White)
-                    if (appId.startsWith("mapped_")) {
+                    if (appId.startsWith("mapped_") || ContactTiles.isContactTile(appId)) {
                         val interactionSource = remember { MutableInteractionSource() }
                         val pressed by interactionSource.collectIsPressedAsState()
                         val scale by animateFloatAsState(
@@ -271,6 +272,19 @@ fun AppPickerDialog(
                 }
                 
                 Spacer(Modifier.height(16.dp))
+
+                // A tile that calls one person (shown only when adding a new tile).
+                if (onAddContact != null) {
+                    Button(
+                        onClick = onAddContact,
+                        modifier = Modifier.fillMaxWidth().height(64.dp),
+                        shape = RoundedCornerShape(40.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF16A34A))
+                    ) {
+                        Text("👤  " + i18n(R.string.home_add_contact), fontSize = 20.sp, fontWeight = FontWeight.Black, color = Color.White)
+                    }
+                    Spacer(Modifier.height(16.dp))
+                }
 
                 OutlinedTextField(
                     value = searchQuery,

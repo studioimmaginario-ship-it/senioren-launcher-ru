@@ -572,4 +572,7 @@
     <string name="sos">SOS</string>
     <string name="instellingen_2">Settings</string>
     <string name="button_corners">Button corners</string>
+    <string name="home_add_contact">Contact</string>
+    <string name="contact_call_confirm">Call %1$s?</string>
+    <string name="contact_tiles_max">You can put at most %1$d contacts on the home screen.</string>
 </resources>
