@@ -36,6 +36,8 @@ import androidx.activity.compose.BackHandler
 import kotlinx.coroutines.delay
 import com.seniorenlauncher.data.model.*
 import com.seniorenlauncher.ui.components.ScreenHeader
+import com.seniorenlauncher.ui.components.AutoSizeText
+import com.seniorenlauncher.ui.theme.LocalButtonCorner
 import com.seniorenlauncher.util.UpdateManager
 import kotlinx.coroutines.launch
 import com.seniorenlauncher.data.repository.SettingsRepository
@@ -257,12 +259,12 @@ fun SettingsScreenContent(
         )
     }
 
-    Column(Modifier.fillMaxSize().background(Color(0xFF0F172A)).padding(horizontal = 16.dp, vertical = 8.dp)) {
+    Column(Modifier.fillMaxSize().background(Color(0xFF0F172A)).padding(horizontal = 10.dp, vertical = 8.dp)) {
         ScreenHeader(title = i18n(R.string.beheer_instellingen), onBack = onBack)
         
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()), 
-            verticalArrangement = Arrangement.spacedBy(20.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // --- GROEP 1: SCHERM & STIJL ---
             SettingsGroup(title = i18n(R.string.scherm_stijl), icon = Icons.Default.Palette) {
@@ -286,17 +288,18 @@ fun SettingsScreenContent(
                                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                     onUpdateTheme(t) 
                                 }
-                                .padding(12.dp),
+                                .padding(horizontal = 4.dp, vertical = 8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Box(Modifier.size(24.dp).background(if (t == AppTheme.LIGHT) Color.Black else Color.White, CircleShape))
-                            Text(
+                            Box(Modifier.size(22.dp).background(if (t == AppTheme.LIGHT) Color.Black else Color.White, CircleShape))
+                            Spacer(Modifier.height(4.dp))
+                            AutoSizeText(
                                 text = when(t){ 
                                     AppTheme.CLASSIC -> i18n(R.string.klassiek)
                                     AppTheme.HIGH_CONTRAST -> i18n(R.string.contrast)
                                     AppTheme.LIGHT -> i18n(R.string.licht) 
                                 },
-                                fontSize = 14.sp,
+                                maxSize = 15.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
                             )
@@ -315,11 +318,12 @@ fun SettingsScreenContent(
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                 onUpdateLayout(type) 
                             },
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).height(48.dp),
                             shape = RoundedCornerShape(20.dp),
-                            colors = if (selected) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors()
+                            colors = if (selected) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
+                            contentPadding = PaddingValues(horizontal = 4.dp)
                         ) {
-                            Text(label, fontSize = 14.sp)
+                            AutoSizeText(label, maxSize = 15.sp)
                         }
                     }
                 }
@@ -391,12 +395,12 @@ fun SettingsScreenContent(
                                 onUpdateLanguage(code)
                                 (context as? android.app.Activity)?.recreate()
                             },
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).height(48.dp),
                             shape = RoundedCornerShape(20.dp),
                             colors = if (selected) ButtonDefaults.buttonColors() else ButtonDefaults.filledTonalButtonColors(),
-                            contentPadding = PaddingValues(4.dp)
+                            contentPadding = PaddingValues(horizontal = 4.dp)
                         ) {
-                            Text(name, fontSize = 12.sp)
+                            AutoSizeText(name, maxSize = 15.sp)
                         }
                     }
                 }
@@ -421,12 +425,12 @@ fun SettingsScreenContent(
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onNavigate("emergency") 
                 }
-                HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
+                HorizontalDivider(Modifier.padding(vertical = 4.dp), thickness = 0.5.dp)
                 SettRow(i18n(R.string.sos_contacten_instellen)) { 
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onNavigate("sos_settings")
                 }
-                HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
+                HorizontalDivider(Modifier.padding(vertical = 4.dp), thickness = 0.5.dp)
                 SettToggle(i18n(R.string.set_sos_bar), settings.sosBarVisible) {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onToggleSosBar()
@@ -437,7 +441,7 @@ fun SettingsScreenContent(
                     lineHeight = 18.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
+                HorizontalDivider(Modifier.padding(vertical = 4.dp), thickness = 0.5.dp)
                 SettToggle(i18n(R.string.anti_scam_filter), settings.scamProtectionEnabled) { 
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onToggleScamProtection() 
@@ -514,21 +518,21 @@ fun SettingsScreenContent(
                     onNavigate("remote_support") 
                 }
                 
-                HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
+                HorizontalDivider(Modifier.padding(vertical = 4.dp), thickness = 0.5.dp)
 
                 SettRow(i18n(R.string.geavanceerde_instellingen)) {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onNavigate("advanced")
                 }
 
-                HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
+                HorizontalDivider(Modifier.padding(vertical = 4.dp), thickness = 0.5.dp)
 
                 SettRow(i18n(R.string.pin_change)) {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     pinChange = PinChange.start()
                 }
 
-                HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
+                HorizontalDivider(Modifier.padding(vertical = 4.dp), thickness = 0.5.dp)
 
                 SettToggle(i18n(R.string.restart_setup_on_reboot), settings.restartSetupOnReboot) {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -548,7 +552,7 @@ fun SettingsScreenContent(
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         onLockSettings() 
                     },
-                    modifier = Modifier.fillMaxWidth().height(80.dp),
+                    modifier = Modifier.fillMaxWidth().height(56.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFEF4444)),
                     shape = RoundedCornerShape(40.dp)
                 ) {
@@ -591,7 +595,7 @@ fun SettingsScreenContent(
                             }
                         },
                         enabled = !isCheckingUpdate,
-                        modifier = Modifier.fillMaxWidth().height(80.dp),
+                        modifier = Modifier.fillMaxWidth().height(56.dp),
                         shape = RoundedCornerShape(40.dp)
                     ) {
                         if (isCheckingUpdate) CircularProgressIndicator(Modifier.size(24.dp), color = Color.White)
@@ -633,7 +637,7 @@ fun SettingsScreenContent(
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.paypal.com/ncp/payment/U42MC9YY623QA"))
                         context.startActivity(intent)
                     },
-                    modifier = Modifier.fillMaxWidth().height(80.dp),
+                    modifier = Modifier.fillMaxWidth().height(56.dp),
                     shape = RoundedCornerShape(40.dp),
                     colors = ButtonDefaults.filledTonalButtonColors()
                 ) {
@@ -652,17 +656,20 @@ fun SettingsScreenContent(
 fun SettingsGroup(title: String, icon: ImageVector, content: @Composable ColumnScope.() -> Unit) {
     Card(
         Modifier.fillMaxWidth(), 
-        shape = RoundedCornerShape(40.dp),
+        shape = RoundedCornerShape(minOf(LocalButtonCorner.current, 28.dp)),
         colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B).copy(alpha = 0.5f)),
         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
     ) {
-        Column(Modifier.padding(20.dp)) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
-                Spacer(Modifier.width(12.dp))
-                Text(title, fontSize = 20.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
+                // Most titles already start with an emoji: then the extra icon was a double.
+                if (title.firstOrNull()?.isLetterOrDigit() != false) {
+                    Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(8.dp))
+                }
+                Text(title, fontSize = 18.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary, lineHeight = 22.sp)
             }
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(8.dp))
             content()
         }
     }
@@ -671,12 +678,14 @@ fun SettingsGroup(title: String, icon: ImageVector, content: @Composable ColumnS
 @Composable
 fun SettToggle(label: String, checked: Boolean, onToggle: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable { onToggle() }.padding(vertical = 12.dp), 
+        Modifier.fillMaxWidth().clickable { onToggle() }.padding(vertical = 6.dp), 
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(label, fontSize = 18.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = { onToggle() }, scale = 1.2f)
+        Text(label, fontSize = 17.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+        // No scale: a scaled switch kept its old size in the layout and covered the text.
+        Spacer(Modifier.width(10.dp))
+        Switch(checked = checked, onCheckedChange = { onToggle() })
     }
 }
 
@@ -684,7 +693,7 @@ fun SettToggle(label: String, checked: Boolean, onToggle: () -> Unit) {
 @Composable
 fun SettRow(label: String, enabled: Boolean = true, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(enabled = enabled) { onClick() }.padding(vertical = 16.dp),
+        Modifier.fillMaxWidth().clickable(enabled = enabled) { onClick() }.padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {

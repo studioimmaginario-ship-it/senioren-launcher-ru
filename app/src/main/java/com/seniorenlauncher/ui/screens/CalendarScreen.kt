@@ -173,21 +173,25 @@ fun CalendarScreen(onBack: () -> Unit) {
                 }
             }
         } else {
-            if (isLoading && events.isEmpty()) {
-                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-            } else if (events.isEmpty()) {
-                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text(i18n(R.string.geen_afspraken_in_de_komende), fontSize = 20.sp, textAlign = TextAlign.Center)
-                }
-            } else {
+            run {
                 LazyColumn(
                     Modifier.weight(1f).fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                    contentPadding = PaddingValues(bottom = 100.dp, top = 8.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(bottom = 24.dp)
                 ) {
+                    // "New appointment" is the first row and scrolls with the list (like Contacts).
+                    item(key = "add") {
+                        com.seniorenlauncher.ui.components.ListAddButton(i18n(R.string.nieuwe_afspraak), onClick = { showAddDialog = true })
+                    }
+                    if (isLoading && events.isEmpty()) item(key = "loading") {
+                        Box(Modifier.fillMaxWidth().padding(top = 32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                    } else if (events.isEmpty()) item(key = "empty") {
+                        Text(i18n(R.string.geen_afspraken_in_de_komende), fontSize = 18.sp, textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(top = 32.dp))
+                    }
                     groupedEvents.forEach { (dayLabel, dayEvents) ->
                         item {
-                            Text(text = dayLabel, fontSize = 24.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp, top = 16.dp, bottom = 8.dp))
+                            Text(text = dayLabel, fontSize = 18.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 8.dp, top = 8.dp))
                         }
                         items(dayEvents, key = { it.id }) { event ->
                             var showDeleteConfirm by remember { mutableStateOf(false) }
@@ -226,28 +230,6 @@ fun CalendarScreen(onBack: () -> Unit) {
         }
     }
 
-        if (hasPermission) {
-            Box(Modifier.fillMaxSize()) {
-                val interactionSource = remember { MutableInteractionSource() }
-                val isPressed by interactionSource.collectIsPressedAsState()
-                val scale by animateFloatAsState(
-                    targetValue = if (isPressed) 0.94f else 1f,
-                    animationSpec = spring(dampingRatio = 0.7f, stiffness = 500f),
-                    label = "scale"
-                )
-                Button(
-                    onClick = { showAddDialog = true },
-                    interactionSource = interactionSource,
-                    modifier = Modifier.align(Alignment.BottomCenter).padding(24.dp).fillMaxWidth().height(80.dp).scale(scale),
-                    shape = RoundedCornerShape(40.dp),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f))
-                ) {
-                    Icon(Icons.Default.Add, null)
-                    Spacer(Modifier.width(12.dp))
-                    Text(i18n(R.string.nieuwe_afspraak), fontSize = 22.sp, fontWeight = FontWeight.Black)
-                }
-            }
-        }
 
     if (showAddDialog) {
         SeniorFriendlyAddEventDialog(
@@ -435,7 +417,7 @@ fun EventCard(event: CalendarEventInfo, onClick: () -> Unit, onLongClick: () -> 
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 90.dp)
+            .heightIn(min = 60.dp)
             .scale(scale)
             .combinedClickable(
                 interactionSource = interactionSource,
@@ -443,16 +425,16 @@ fun EventCard(event: CalendarEventInfo, onClick: () -> Unit, onLongClick: () -> 
                 onClick = onClick,
                 onLongClick = onLongClick
             ),
-        shape = RoundedCornerShape(40.dp), 
+        shape = RoundedCornerShape(minOf(com.seniorenlauncher.ui.theme.LocalButtonCorner.current, 28.dp)), 
         color = if (isPast) Color(0xFF1E293B).copy(alpha = 0.4f) else Color(0xFF1E293B).copy(alpha = 0.8f),
         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
     ) {
-        Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(text = if (event.isAllDay) i18n(R.string.hele_dag) else SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(event.startTime)), fontSize = 24.sp, fontWeight = FontWeight.Black, color = if (isPast) Color.Gray else MaterialTheme.colorScheme.primary, modifier = Modifier.width(70.dp))
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(text = if (event.isAllDay) i18n(R.string.hele_dag) else SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(event.startTime)), fontSize = 20.sp, fontWeight = FontWeight.Black, color = if (isPast) Color.Gray else MaterialTheme.colorScheme.primary, modifier = Modifier.width(70.dp))
             Spacer(Modifier.width(12.dp))
-            Box(Modifier.width(2.dp).height(40.dp).background(if (isPast) Color.Gray else MaterialTheme.colorScheme.primary))
-            Spacer(Modifier.width(20.dp))
-            Text(text = event.title, fontSize = 22.sp, fontWeight = FontWeight.Black, color = if (isPast) Color.Gray else MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.weight(1f))
+            Box(Modifier.width(2.dp).height(32.dp).background(if (isPast) Color.Gray else MaterialTheme.colorScheme.primary))
+            Spacer(Modifier.width(12.dp))
+            Text(text = event.title, fontSize = 20.sp, fontWeight = FontWeight.Black, color = if (isPast) Color.Gray else MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.weight(1f), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
     }
 }

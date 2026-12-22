@@ -68,7 +68,7 @@ fun MedicationScreen(onBack: () -> Unit) {
             shape = RoundedCornerShape(40.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 12.dp)
+                .padding(bottom = 8.dp)
                 .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(40.dp))
         ) {
             Row(
@@ -140,7 +140,7 @@ fun MedicationTabButton(icon: ImageVector, label: String, isSelected: Boolean, m
 
     Surface(
         onClick = onClick,
-        modifier = modifier.height(64.dp),
+        modifier = modifier.height(48.dp),
         color = containerColor,
         shape = RoundedCornerShape(40.dp)
     ) {
@@ -177,8 +177,10 @@ fun MedicationOverview(
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            // "New medicine" is the first row and scrolls with the list (like Contacts).
+            com.seniorenlauncher.ui.components.ListAddButton(i18n(R.string.nieuw_medicijn), onClick = onAddClick)
             if (medications.isEmpty()) {
                 Box(Modifier.fillMaxWidth().padding(top = 60.dp), contentAlignment = Alignment.Center) {
                     Text(i18n(R.string.nog_geen_medicijnen_toegevoegd), fontSize = 20.sp, color = Color.Gray, fontWeight = FontWeight.Black)
@@ -222,23 +224,7 @@ fun MedicationOverview(
                     )
                 }
             }
-            Spacer(Modifier.height(100.dp))
-        }
-
-        // Luminous Add Button
-        Surface(
-            onClick = onAddClick,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(16.dp)
-                .size(80.dp),
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.primary,
-            shadowElevation = 12.dp
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Default.Add, null, modifier = Modifier.size(40.dp), tint = Color.White)
-            }
+            Spacer(Modifier.height(24.dp))
         }
     }
 }
@@ -249,7 +235,7 @@ fun MedicationActionCard(med: Medication, onTaken: () -> Unit) {
         modifier = Modifier.fillMaxWidth(),
         color = Color(0xFFEF4444).copy(alpha = 0.15f),
         border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFEF4444).copy(alpha = 0.5f)),
-        shape = RoundedCornerShape(40.dp)
+        shape = RoundedCornerShape(minOf(com.seniorenlauncher.ui.theme.LocalButtonCorner.current, 28.dp))
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             if (med.photoUri != null) {
@@ -296,12 +282,12 @@ fun MedicationInfoCard(med: Medication, onDelete: () -> Unit, onEdit: () -> Unit
     
     Surface(
         onClick = onEdit,
-        shape = RoundedCornerShape(40.dp),
+        shape = RoundedCornerShape(minOf(com.seniorenlauncher.ui.theme.LocalButtonCorner.current, 28.dp)),
         color = Color(0xFF1E293B).copy(alpha = 0.5f),
         border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.1f)),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Column(Modifier.padding(20.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (med.photoUri != null) {
                     AsyncImage(
@@ -367,7 +353,7 @@ fun MedicationHistoryView(logs: List<MedicationLog>, meds: List<Medication>) {
             Text(i18n(R.string.nog_geen_geschiedenis), color = Color.Gray, fontWeight = FontWeight.Bold, fontSize = 18.sp)
         }
     } else {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(logs) { log ->
                 val med = meds.find { it.id == log.medicationId }
                 val dateStr = SimpleDateFormat("EEEE d MMMM", com.seniorenlauncher.util.Str.locale()).format(Date(log.date))
@@ -375,10 +361,10 @@ fun MedicationHistoryView(logs: List<MedicationLog>, meds: List<Medication>) {
                 Surface(
                     Modifier.fillMaxWidth(),
                     color = Color(0xFF1E293B).copy(alpha = 0.5f),
-                    shape = RoundedCornerShape(40.dp),
+                    shape = RoundedCornerShape(minOf(com.seniorenlauncher.ui.theme.LocalButtonCorner.current, 28.dp)),
                     border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
                 ) {
-                    Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             Modifier.size(50.dp).background(if (log.status == "TAKEN") Color(0xFF10B981).copy(alpha = 0.1f) else Color(0xFFEF4444).copy(alpha = 0.1f), CircleShape),
                             contentAlignment = Alignment.Center

@@ -1,6 +1,7 @@
 package com.seniorenlauncher.ui.components
 
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import android.graphics.drawable.Drawable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -27,6 +28,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -224,8 +227,38 @@ fun BigButton(
  */
 val LocalGoHome = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
 
+/**
+ * "New …" button used as the first row of a list (contacts, messages, alarms, notes, calendar, medicines):
+ * one line, 50 high, it scrolls away with the list instead of floating over it.
+ */
 @Composable
-fun ScreenHeader(title: String, onBack: () -> Unit, compact: Boolean = false) {
+fun ListAddButton(
+    label: String,
+    onClick: () -> Unit,
+    icon: androidx.compose.ui.graphics.vector.ImageVector = androidx.compose.material.icons.Icons.Default.Add,
+    color: Color = androidx.compose.material3.MaterialTheme.colorScheme.secondary,
+    contentColor: Color = androidx.compose.material3.MaterialTheme.colorScheme.onSecondary
+) {
+    androidx.compose.material3.Button(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().height(50.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
+        shape = RoundedCornerShape(40.dp),
+        colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = color, contentColor = contentColor)
+    ) {
+        androidx.compose.material3.Icon(icon, null, modifier = Modifier.size(26.dp))
+        Spacer(Modifier.width(10.dp))
+        Text(label, fontSize = 18.sp, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+fun ScreenHeader(
+    title: String,
+    onBack: () -> Unit,
+    compact: Boolean = true,
+    actions: @Composable RowScope.() -> Unit = {}
+) {
     val goHome = LocalGoHome.current
     // The status bar is hidden; drop the back button just below a camera hole on the left or in the middle.
     val cutout = rememberTopCutout()
@@ -259,16 +292,47 @@ fun ScreenHeader(title: String, onBack: () -> Unit, compact: Boolean = false) {
                 }
             }
             Spacer(Modifier.width(12.dp))
-            Text(
-                title, 
-                fontSize = 26.sp,
-                fontWeight = FontWeight.Black, 
+            // One line: a long title shrinks instead of wrapping onto 3 lines.
+            AutoSizeText(
+                title,
+                maxSize = 26.sp,
+                minSize = 16.sp,
+                fontWeight = FontWeight.Black,
                 color = Color.White,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-                lineHeight = 32.sp
+                modifier = Modifier.weight(1f)
             )
+            actions()
         }
     }
+}
+
+/** Text on one line that shrinks (down to [minSize]) until it fits, instead of wrapping letter by letter. */
+@Composable
+fun AutoSizeText(
+    text: String,
+    maxSize: TextUnit,
+    modifier: Modifier = Modifier,
+    minSize: TextUnit = 10.sp,
+    fontWeight: FontWeight? = null,
+    color: Color = Color.Unspecified,
+    textAlign: TextAlign? = null
+) {
+    var size by remember(text, maxSize) { mutableStateOf(maxSize) }
+    var ready by remember(text, maxSize) { mutableStateOf(false) }
+    Text(
+        text,
+        modifier = modifier.drawWithContent { if (ready) drawContent() },
+        fontSize = size,
+        fontWeight = fontWeight,
+        color = color,
+        textAlign = textAlign,
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Clip,
+        onTextLayout = { r ->
+            if (r.didOverflowWidth && size.value > minSize.value) {
+                size = maxOf(size.value * 0.9f, minSize.value).sp
+            } else ready = true
+        }
+    )
 }

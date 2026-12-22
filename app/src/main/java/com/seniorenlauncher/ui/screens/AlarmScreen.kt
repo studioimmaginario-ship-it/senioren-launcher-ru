@@ -94,16 +94,26 @@ fun AlarmScreen(onBack: () -> Unit, viewModel: AlarmViewModel = viewModel()) {
                 }
             }
 
-            if (alarms.isEmpty()) {
-                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text(i18n(R.string.geen_wekkers_ingesteld), fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            } else {
-                LazyColumn(
+            LazyColumn(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    contentPadding = PaddingValues(bottom = 80.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(bottom = 24.dp)
                 ) {
+                    // "New alarm" is the first row and scrolls with the list (like Contacts).
+                    item(key = "add") {
+                        com.seniorenlauncher.ui.components.ListAddButton(i18n(R.string.wekker_toevoegen), onClick = {
+                            showDialogFor = AlarmEntry(hour = 8, minute = 0, label = "")
+                            isNewAlarm = true
+                        })
+                    }
+                    if (alarms.isEmpty()) item(key = "empty") {
+                        Text(
+                            i18n(R.string.geen_wekkers_ingesteld), fontSize = 18.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.fillMaxWidth().padding(top = 32.dp),
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
+                    }
                     items(alarms) { alarm ->
                         AlarmItem(
                             alarm = alarm,
@@ -115,22 +125,7 @@ fun AlarmScreen(onBack: () -> Unit, viewModel: AlarmViewModel = viewModel()) {
                             }
                         )
                     }
-                }
             }
-        }
-
-        FloatingActionButton(
-            onClick = {
-                showDialogFor = AlarmEntry(hour = 8, minute = 0, label = "")
-                isNewAlarm = true
-            },
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(24.dp)
-                .size(72.dp),
-            containerColor = MaterialTheme.colorScheme.primary
-        ) {
-            Icon(Icons.Default.Add, contentDescription = i18n(R.string.wekker_toevoegen), modifier = Modifier.size(36.dp))
         }
     }
 
@@ -164,7 +159,7 @@ fun AlarmItem(alarm: AlarmEntry, onToggle: () -> Unit, onDelete: () -> Unit, onE
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onEdit() },
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(minOf(com.seniorenlauncher.ui.theme.LocalButtonCorner.current, 28.dp)),
         colors = CardDefaults.cardColors(
             containerColor = if (alarm.enabled) MaterialTheme.colorScheme.primaryContainer 
                             else MaterialTheme.colorScheme.surfaceVariant

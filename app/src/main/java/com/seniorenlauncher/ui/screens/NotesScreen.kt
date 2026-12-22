@@ -40,21 +40,26 @@ fun NotesScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(horizontal = 12.dp, vertical = 8.dp)) {
         ScreenHeader(title = i18n(R.string.notities), onBack = onBack)
         
-        if (notes.isEmpty()) {
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("📝", fontSize = 80.sp)
-                    Spacer(Modifier.height(16.dp))
-                    Text(i18n(R.string.nog_geen_notities), fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(i18n(R.string.druk_op_de_knop_om), fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        } else {
-            LazyColumn(
+        LazyColumn(
                 Modifier.weight(1f).fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                contentPadding = PaddingValues(bottom = 80.dp, top = 8.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(bottom = 24.dp)
             ) {
+                // "New note" is the first row and scrolls with the list (like Contacts).
+                item(key = "add") {
+                    com.seniorenlauncher.ui.components.ListAddButton(i18n(R.string.nieuwe_notitie), onClick = {
+                        noteToEdit = null
+                        showAddDialog = true
+                    })
+                }
+                if (notes.isEmpty()) item(key = "empty") {
+                    Text(
+                        i18n(R.string.nog_geen_notities), fontSize = 18.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.fillMaxWidth().padding(top = 32.dp),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                }
                 items(notes) { note ->
                     NoteCard(
                         note = note,
@@ -63,21 +68,6 @@ fun NotesScreen(onBack: () -> Unit) {
                     )
                 }
             }
-        }
-    }
-
-    Box(Modifier.fillMaxSize()) {
-        LargeFloatingActionButton(
-            onClick = {
-                noteToEdit = null
-                showAddDialog = true
-            },
-            modifier = Modifier.align(Alignment.BottomEnd).padding(24.dp),
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            shape = RoundedCornerShape(20.dp)
-        ) {
-            Icon(Icons.Default.Add, i18n(R.string.nieuwe_notitie), modifier = Modifier.size(40.dp))
-        }
     }
 
     if (showAddDialog || noteToEdit != null) {

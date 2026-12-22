@@ -114,9 +114,7 @@ fun MessagesScreen(
                 .padding(innerPadding)
                 .padding(horizontal = 20.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Box(Modifier.weight(1f)) {
-                    ScreenHeader(
+            ScreenHeader(
                         title = when (activeView) {
                             MessageView.Overview -> i18n(R.string.berichten)
                             MessageView.Chat -> selectedName ?: selectedAddress ?: "Chat"
@@ -124,26 +122,25 @@ fun MessagesScreen(
                             MessageView.TelegramSetup -> "Telegram"
                         },
                         onBack = backHandler
-                    )
-                }
-
-                Surface(
-                    color = Color(0xFF1E293B),
-                    shape = RoundedCornerShape(40.dp),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f)),
-                    modifier = Modifier.padding(bottom = 16.dp)
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(4.dp)) {
-                        IconButton(onClick = { if (textZoom > 0.8f) textZoom -= 0.1f }) {
-                            Icon(Icons.Default.Remove, i18n(R.string.kleiner), tint = Color.White)
-                        }
-                        Text("A", fontSize = 16.sp, fontWeight = FontWeight.Black, color = Color.White)
-                        IconButton(onClick = { if (textZoom < 1.8f) textZoom += 0.1f }) {
-                            Icon(Icons.Default.Add, i18n(R.string.groter), tint = Color.White)
+                    ) {
+                        // Text size A-/A+ in the header row, small so the title keeps its room.
+                        Spacer(Modifier.width(8.dp))
+                        Surface(
+                            color = Color(0xFF1E293B),
+                            shape = RoundedCornerShape(24.dp),
+                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(48.dp).padding(horizontal = 2.dp)) {
+                                IconButton(onClick = { if (textZoom > 0.8f) textZoom -= 0.1f }, modifier = Modifier.size(40.dp)) {
+                                    Icon(Icons.Default.Remove, i18n(R.string.kleiner), tint = Color.White, modifier = Modifier.size(22.dp))
+                                }
+                                Text("A", fontSize = 16.sp, fontWeight = FontWeight.Black, color = Color.White)
+                                IconButton(onClick = { if (textZoom < 1.8f) textZoom += 0.1f }, modifier = Modifier.size(40.dp)) {
+                                    Icon(Icons.Default.Add, i18n(R.string.groter), tint = Color.White, modifier = Modifier.size(22.dp))
+                                }
+                            }
                         }
                     }
-                }
-            }
 
             // Telegram private chat (chat id == user id, > 0): big Call and video buttons on their own row
             // under the header (in the header row they squeezed the back button and hid the name).
@@ -224,56 +221,29 @@ fun ConversationOverview(messagesVm: MessagesViewModel, onConversationClick: (Co
 
     LaunchedEffect(Unit) { messagesVm.loadConversations() }
 
-    Column(Modifier.fillMaxSize()) {
-        val interactionSource = remember { MutableInteractionSource() }
-        val isPressed by interactionSource.collectIsPressedAsState()
-        val scale by animateFloatAsState(
-            targetValue = if (isPressed) 0.94f else 1f,
-            animationSpec = spring(dampingRatio = 0.7f, stiffness = 500f),
-            label = "scale"
-        )
-        Surface(
-            onClick = onNewMessageClick,
-            interactionSource = interactionSource,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 12.dp)
-                .height(80.dp)
-                .scale(scale),
-            color = Color(0xFF2563EB),
-            shape = RoundedCornerShape(40.dp),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
-            shadowElevation = 8.dp
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                Icon(Icons.Default.Edit, null, tint = Color.White, modifier = Modifier.size(28.dp))
-                Spacer(Modifier.width(12.dp))
-                Text(i18n(R.string.nieuw_bericht_schrijven), fontSize = 20.sp, fontWeight = FontWeight.Black, color = Color.White)
-            }
-        }
-
-        if (TelegramClient.isConfigured && tgAuth !is TgAuth.Ready) {
-            Surface(
-                onClick = onTelegramSetupClick,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp).height(64.dp),
-                color = Color(0xFF2AABEE),
-                shape = RoundedCornerShape(40.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                    Icon(Icons.Default.Send, null, tint = Color.White, modifier = Modifier.size(26.dp))
-                    Spacer(Modifier.width(12.dp))
-                    Text(i18n(R.string.tg_connect), fontSize = 18.sp, fontWeight = FontWeight.Black, color = Color.White)
+    // "New message" (and "Connect Telegram") are the first rows and scroll with the list, like Contacts.
+    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
+        item(key = "add") {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                com.seniorenlauncher.ui.components.ListAddButton(
+                    i18n(R.string.nieuw_bericht_schrijven), onClick = onNewMessageClick,
+                    icon = Icons.Default.Edit, color = Color(0xFF2563EB), contentColor = Color.White
+                )
+                if (TelegramClient.isConfigured && tgAuth !is TgAuth.Ready) {
+                    com.seniorenlauncher.ui.components.ListAddButton(
+                        i18n(R.string.tg_connect), onClick = onTelegramSetupClick,
+                        icon = Icons.Default.Send, color = Color(0xFF2AABEE), contentColor = Color.White
+                    )
                 }
             }
         }
-
         if (isLoading && conversations.isEmpty()) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Color.White) }
+            item(key = "loading") {
+                Box(Modifier.fillMaxWidth().padding(top = 32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = Color.White) }
+            }
         } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 24.dp)) {
-                items(conversations) { conv ->
-                    ConversationItem(conv, onConversationClick, zoom)
-                }
+            items(conversations) { conv ->
+                ConversationItem(conv, onConversationClick, zoom)
             }
         }
     }
@@ -292,21 +262,21 @@ fun ConversationItem(conv: Conversation, onClick: (Conversation) -> Unit, zoom: 
     Surface(
         onClick = { onClick(conv) },
         interactionSource = interactionSource,
-        shape = RoundedCornerShape(40.dp),
+        shape = RoundedCornerShape(minOf(com.seniorenlauncher.ui.theme.LocalButtonCorner.current, 28.dp)),
         color = if (conv.isRead) Color(0xFF1E293B) else Color(0xFF334155),
         border = BorderStroke(1.dp, if (conv.isRead) Color.White.copy(alpha = 0.1f) else Color.White.copy(alpha = 0.2f)),
         modifier = Modifier.fillMaxWidth().scale(scale)
     ) {
-        Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier
-                    .size((64 * zoom).dp)
+                    .size((44 * zoom).dp)
                     .background(Color(0xFF2563EB), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Text((conv.contactName ?: conv.address).take(1).uppercase(), fontSize = (28 * zoom).sp, fontWeight = FontWeight.Black, color = Color.White)
+                Text((conv.contactName ?: conv.address).take(1).uppercase(), fontSize = (22 * zoom).sp, fontWeight = FontWeight.Black, color = Color.White)
             }
-            Spacer(Modifier.width(16.dp))
+            Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -327,7 +297,7 @@ fun ConversationItem(conv: Conversation, onClick: (Conversation) -> Unit, zoom: 
                             modifier = Modifier.background(Color(0xFF2AABEE), RoundedCornerShape(12.dp)).padding(horizontal = 8.dp, vertical = 2.dp))
                     }
                 }
-                Text(conv.snippet, fontSize = (18 * zoom).sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = Color.White.copy(alpha = 0.6f))
+                Text(conv.snippet, fontSize = (15 * zoom).sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = Color.White.copy(alpha = 0.6f))
             }
             Text(formatTime(conv.date), fontSize = (14 * zoom).sp, fontWeight = FontWeight.Black, color = Color.White.copy(alpha = 0.4f))
         }

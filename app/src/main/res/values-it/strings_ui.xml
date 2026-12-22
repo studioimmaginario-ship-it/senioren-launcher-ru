@@ -74,7 +74,7 @@
     <string name="verwijderen_2">Eliminare?</string>
     <string name="wilt_u_verwijderen">Vuoi eliminare \'%1$s\'?</string>
     <string name="verwijder">ELIMINA</string>
-    <string name="nieuwe_afspraak">NUOVO APPUNTAMENTO</string>
+    <string name="nieuwe_afspraak">Nuovo appuntamento</string>
     <string name="afspraak_maken">CREA APPUNTAMENTO</string>
     <string name="s_1_wat_gaat_u_doen">1. COSA DEVI FARE?</string>
     <string name="bijv_kapper_of_dokter">Es. Parrucchiere o Medico</string>
@@ -171,7 +171,7 @@
     <string name="nieuw_2">Nuovo</string>
     <string name="kleiner">Più piccolo</string>
     <string name="groter">Più grande</string>
-    <string name="nieuw_bericht_schrijven">SCRIVI UN NUOVO MESSAGGIO</string>
+    <string name="nieuw_bericht_schrijven">Nuovo messaggio</string>
     <string name="typ_een_bericht">Scrivi un messaggio...</string>
     <string name="onbekend">Sconosciuto</string>
     <string name="zoek_contact">Cerca contatto...</string>
@@ -292,7 +292,7 @@
     <string name="druk_op_accepteren_of_toestaan">Premi “Accetta” o “Consenti” quando poco dopo compare una notifica.</string>
     <string name="open_hulp_app">APRI APP DI ASSISTENZA</string>
     <string name="u_kunt_de_hulp_app">Puoi sempre chiudere l\'app di assistenza per interrompere il collegamento.</string>
-    <string name="beheer_instellingen">Gestione e impostazioni</string>
+    <string name="beheer_instellingen">Impostazioni</string>
     <string name="scherm_stijl">📺 Schermo e stile</string>
     <string name="kleurthema">Tema colori</string>
     <string name="klassiek">Classico</string>
