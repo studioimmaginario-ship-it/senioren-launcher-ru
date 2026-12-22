@@ -181,6 +181,18 @@
             </intent-filter>
         </service>
 
+        <!-- "Add to Home screen" from Chrome (PWAs) and other apps: pinned shortcuts become Home tiles -->
+        <activity
+            android:name=".ui.PinShortcutActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.content.pm.action.CONFIRM_PIN_SHORTCUT" />
+            </intent-filter>
+        </activity>
+
         <!-- Telegram calls (TDLib + NTgCalls) -->
         <activity
             android:name=".ui.telegram.TelegramCallActivity"

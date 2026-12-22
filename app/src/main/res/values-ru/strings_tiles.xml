@@ -6,4 +6,6 @@
     <string name="tile_move_later">Позже ▶</string>
     <string name="tile_more">Заменить или убрать</string>
     <string name="tile_done">ГОТОВО</string>
+    <string name="shortcut_added">«%1$s» добавлено на главный экран</string>
+    <string name="shortcut_open_failed">Не удаётся открыть ярлык</string>
 </resources>

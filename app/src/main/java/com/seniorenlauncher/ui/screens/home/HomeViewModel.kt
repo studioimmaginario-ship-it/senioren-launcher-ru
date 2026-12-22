@@ -85,8 +85,24 @@ class HomeViewModel : ViewModel() {
                 )
             }
 
+        val shortcutTiles = settings.appMappings.keys
+            .filter { ShortcutTiles.isShortcutTile(it) && it in settings.visibleApps }
+            .mapNotNull { id ->
+                val entry = ShortcutTiles.decode(settings.appMappings[id]) ?: return@mapNotNull null
+                val icon = ShortcutTiles.loadIcon(context, entry)
+                HomeApp(
+                    id = id,
+                    name = entry.label,
+                    emoji = if (icon == null) "🌐" else null,
+                    icon = icon,
+                    iconRes = if (icon == null) com.seniorenlauncher.R.drawable.ic_tile_all_apps else null,
+                    vectorIcon = null,
+                    color = Color(0xFF2563EB)
+                )
+            }
+
         val order = settings.appOrder
-        return (visibleStandardApps + mappedApps + contactTiles).distinctBy { it.id }
+        return (visibleStandardApps + mappedApps + contactTiles + shortcutTiles).distinctBy { it.id }
             .sortedBy { app -> order.indexOf(app.id).let { if (it < 0) Int.MAX_VALUE else it } }
     }
 

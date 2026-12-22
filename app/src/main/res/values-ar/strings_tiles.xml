@@ -6,4 +6,6 @@
     <string name="tile_move_later">أبعد ▶</string>
     <string name="tile_more">تعديل أو إزالة</string>
     <string name="tile_done">تم</string>
+    <string name="shortcut_added">تمت إضافة «%1$s» إلى الشاشة الرئيسية</string>
+    <string name="shortcut_open_failed">تعذر فتح هذا الاختصار</string>
 </resources>

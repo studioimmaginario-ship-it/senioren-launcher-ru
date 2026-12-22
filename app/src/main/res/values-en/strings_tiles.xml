@@ -6,4 +6,6 @@
     <string name="tile_move_later">Later ▶</string>
     <string name="tile_more">Change or remove</string>
     <string name="tile_done">DONE</string>
+    <string name="shortcut_added">“%1$s” added to Home</string>
+    <string name="shortcut_open_failed">This shortcut cannot be opened</string>
 </resources>

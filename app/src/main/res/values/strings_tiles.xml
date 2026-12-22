@@ -6,4 +6,6 @@
     <string name="tile_move_later">Later ▶</string>
     <string name="tile_more">Wijzigen of verwijderen</string>
     <string name="tile_done">KLAAR</string>
+    <string name="shortcut_added">«%1$s» staat op het beginscherm</string>
+    <string name="shortcut_open_failed">Deze snelkoppeling kan niet worden geopend</string>
 </resources>

@@ -6,4 +6,6 @@
     <string name="tile_move_later">Daha sonra ▶</string>
     <string name="tile_more">Değiştir veya kaldır</string>
     <string name="tile_done">TAMAM</string>
+    <string name="shortcut_added">“%1$s” ana ekrana eklendi</string>
+    <string name="shortcut_open_failed">Bu kısayol açılamıyor</string>
 </resources>

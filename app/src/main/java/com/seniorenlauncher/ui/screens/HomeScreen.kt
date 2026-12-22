@@ -339,6 +339,11 @@ fun HomeScreenContent(
                                     app.id == "remote_support" -> onNavigate("remote_support")
                                     app.id == "settings" -> onSettingsClick()
                                     ContactTiles.isContactTile(app.id) -> onContactClick(app.id)
+                                    ShortcutTiles.isShortcutTile(app.id) -> {
+                                        val e = ShortcutTiles.decode(settings.appMappings[app.id])
+                                        if (e == null || !ShortcutTiles.launch(context, e))
+                                            Toast.makeText(context, i18n(R.string.shortcut_open_failed), Toast.LENGTH_LONG).show()
+                                    }
                                     app.id.startsWith("mapped_") -> {
                                         val pkg = settings.appMappings[app.id]
                                         if (pkg != null) AppLauncher.launchApp(context, pkg)

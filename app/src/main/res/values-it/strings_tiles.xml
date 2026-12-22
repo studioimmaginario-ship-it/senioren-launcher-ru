@@ -6,4 +6,6 @@
     <string name="tile_move_later">Dopo ▶</string>
     <string name="tile_more">Modifica o rimuovi</string>
     <string name="tile_done">FATTO</string>
+    <string name="shortcut_added">«%1$s» aggiunto alla Home</string>
+    <string name="shortcut_open_failed">Impossibile aprire il collegamento</string>
 </resources>

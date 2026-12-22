@@ -6,4 +6,6 @@
     <string name="tile_move_later">Später ▶</string>
     <string name="tile_more">Ändern oder entfernen</string>
     <string name="tile_done">FERTIG</string>
+    <string name="shortcut_added">„%1$s“ zum Startbildschirm hinzugefügt</string>
+    <string name="shortcut_open_failed">Diese Verknüpfung kann nicht geöffnet werden</string>
 </resources>
