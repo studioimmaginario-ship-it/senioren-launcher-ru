@@ -7,4 +7,5 @@
     <string name="restart_setup_on_reboot">Начать настройку заново после перезагрузки</string>
     <string name="restart_setup_on_reboot_hint">Для передачи телефона новому владельцу: после следующей перезагрузки мастер настройки запустится заново. Срабатывает один раз.</string>
     <string name="sort_most_used">Частые</string>
+    <string name="call_dialing">Вызов…</string>
 </resources>

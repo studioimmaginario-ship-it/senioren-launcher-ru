@@ -7,4 +7,5 @@
     <string name="restart_setup_on_reboot">إعادة الإعداد بعد إعادة التشغيل</string>
     <string name="restart_setup_on_reboot_hint">لتسليم الهاتف إلى مالك جديد: يبدأ معالج الإعداد من جديد بعد إعادة التشغيل التالية. يحدث ذلك مرة واحدة.</string>
     <string name="sort_most_used">الأكثر استخداماً</string>
+    <string name="call_dialing">جارٍ الاتصال…</string>
 </resources>

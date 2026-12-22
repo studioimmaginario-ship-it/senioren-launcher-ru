@@ -135,8 +135,8 @@
     <string name="zet_uit">SPEGNI</string>
     <string name="zet_aan">ACCENDI</string>
     <string name="onbekend_nummer">Numero sconosciuto</string>
-    <string name="inkomende_oproep">CHIAMATA IN ARRIVO</string>
-    <string name="in_gesprek">IN CHIAMATA</string>
+    <string name="inkomende_oproep">Chiamata in arrivo</string>
+    <string name="in_gesprek">In chiamata</string>
     <string name="weigeren">RIFIUTA</string>
     <string name="opnemen">RISPONDI</string>
     <string name="luidspreker_aan">VIVAVOCE ON</string>

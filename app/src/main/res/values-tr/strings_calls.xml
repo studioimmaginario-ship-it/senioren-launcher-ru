@@ -7,4 +7,5 @@
     <string name="restart_setup_on_reboot">Yeniden başlatmadan sonra kurulumu tekrarla</string>
     <string name="restart_setup_on_reboot_hint">Telefonu yeni bir sahibine devretmek için: bir sonraki yeniden başlatmada kurulum sihirbazı tekrar başlar. Bu bir kez olur.</string>
     <string name="sort_most_used">En çok</string>
+    <string name="call_dialing">Aranıyor…</string>
 </resources>

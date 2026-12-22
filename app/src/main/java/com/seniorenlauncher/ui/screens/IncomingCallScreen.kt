@@ -26,6 +26,12 @@ import androidx.compose.material.icons.filled.CallEnd
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material.icons.filled.VolumeOff
 import androidx.compose.material3.*
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.draw.alpha
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -170,6 +176,9 @@ fun IncomingCallScreen(onEnd: () -> Unit = {}) {
     
     val displayName = contactName ?: rawNumber.ifEmpty { i18n(R.string.onbekend_nummer) }
     val isRinging = callState == Call.STATE_RINGING
+    // Outgoing call that the other side has not answered yet.
+    val isDialing = callState == Call.STATE_DIALING || callState == Call.STATE_CONNECTING ||
+        callState == Call.STATE_NEW || callState == Call.STATE_SELECT_PHONE_ACCOUNT
     val isSpeakerOn = audioState?.route == CallAudioState.ROUTE_SPEAKER
 
     Column(
@@ -183,12 +192,38 @@ fun IncomingCallScreen(onEnd: () -> Unit = {}) {
     ) {
         Spacer(Modifier.height(32.dp))
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = if (isRinging) i18n(R.string.inkomende_oproep) else i18n(R.string.in_gesprek),
-                color = Color.White.copy(alpha = 0.7f),
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
+            // Big coloured label so it is clear what is happening: blue = someone calls,
+            // amber and pulsing = we are calling, not answered yet, green = talking.
+            val (statusText, statusColor) = when {
+                isRinging -> i18n(R.string.inkomende_oproep) to Color(0xFF3B82F6)
+                isDialing -> i18n(R.string.call_dialing) to Color(0xFFF59E0B)
+                else -> i18n(R.string.in_gesprek) to Color(0xFF38A169)
+            }
+            val pulse = rememberInfiniteTransition(label = "dialing")
+            val pulseAlpha by pulse.animateFloat(
+                initialValue = 1f,
+                targetValue = 0.45f,
+                animationSpec = infiniteRepeatable(
+                    tween<Float>(800),
+                    RepeatMode.Reverse
+                ),
+                label = "dialingAlpha"
             )
+            Surface(
+                color = statusColor.copy(alpha = 0.18f),
+                shape = RoundedCornerShape(40.dp),
+                border = androidx.compose.foundation.BorderStroke(3.dp, statusColor),
+                modifier = Modifier.alpha(if (isDialing) pulseAlpha else 1f)
+            ) {
+                Text(
+                    text = statusText,
+                    color = statusColor,
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Black,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp)
+                )
+            }
             Spacer(Modifier.height(16.dp))
             Text(
                 text = displayName,

@@ -7,4 +7,5 @@
     <string name="restart_setup_on_reboot">Relancer la configuration après redémarrage</string>
     <string name="restart_setup_on_reboot_hint">Pour confier le téléphone à un nouveau propriétaire : l\'assistant de configuration redémarre après le prochain redémarrage. Une seule fois.</string>
     <string name="sort_most_used">Fréquents</string>
+    <string name="call_dialing">Appel en cours…</string>
 </resources>

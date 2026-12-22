@@ -7,4 +7,5 @@
     <string name="restart_setup_on_reboot">Ripeti la configurazione al riavvio</string>
     <string name="restart_setup_on_reboot_hint">Per passare il telefono a un nuovo proprietario: la configurazione guidata riparte al prossimo riavvio. Succede una volta sola.</string>
     <string name="sort_most_used">Più usati</string>
+    <string name="call_dialing">Sto chiamando…</string>
 </resources>

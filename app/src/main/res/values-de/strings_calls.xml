@@ -7,4 +7,5 @@
     <string name="restart_setup_on_reboot">Einrichtung nach Neustart wiederholen</string>
     <string name="restart_setup_on_reboot_hint">Zur Übergabe an einen neuen Besitzer: Nach dem nächsten Neustart startet der Einrichtungsassistent erneut. Dies geschieht einmal.</string>
     <string name="sort_most_used">Häufigste</string>
+    <string name="call_dialing">Wird angerufen…</string>
 </resources>
