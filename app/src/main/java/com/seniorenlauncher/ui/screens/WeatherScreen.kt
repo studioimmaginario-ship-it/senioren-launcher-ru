@@ -47,6 +47,8 @@ import com.seniorenlauncher.data.model.WeatherLocation
 import com.seniorenlauncher.data.model.SafetyStatus
 import com.seniorenlauncher.data.model.DayPartForecast
 import com.seniorenlauncher.ui.components.ScreenHeader
+import com.seniorenlauncher.ui.components.AutoSizeText
+import com.seniorenlauncher.ui.theme.LocalButtonCorner
 import java.util.*
 
 @Composable
@@ -90,9 +92,10 @@ fun WeatherScreen(onBack: () -> Unit, viewModel: WeatherViewModel = viewModel())
             Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = 12.dp)
         ) {
-            ScreenHeader(title = i18n(R.string.weer_in, selectedLocation?.cityName ?: i18n(R.string.uw_regio)), onBack = onBack)
+            // Short title; the place is in the pill below (a long "Weather in <place>" was cut off).
+            ScreenHeader(title = i18n(R.string.weer), onBack = onBack)
 
             if (!hasLocationPermission) {
                 Surface(
@@ -120,8 +123,8 @@ fun WeatherScreen(onBack: () -> Unit, viewModel: WeatherViewModel = viewModel())
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 8.dp)
-                    .height(80.dp)
+                    .padding(top = 2.dp, bottom = 10.dp)
+                    .height(52.dp)
                     .scale(scaleLoc)
                     .clickable(
                         interactionSource = interactionSourceLoc,
@@ -132,14 +135,20 @@ fun WeatherScreen(onBack: () -> Unit, viewModel: WeatherViewModel = viewModel())
                 color = Color(0xFF1E293B),
                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
             ) {
+                // The place shown now; tap to choose another one (pencil = change).
                 Row(
-                    modifier = Modifier.padding(horizontal = 24.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.LocationOn, null, tint = Color(0xFF60A5FA), modifier = Modifier.size(28.dp))
-                    Spacer(Modifier.width(12.dp))
-                    Text(i18n(R.string.andere_stad_kiezen), fontSize = 18.sp, fontWeight = FontWeight.Black, color = Color.White)
+                    Icon(Icons.Default.LocationOn, null, tint = Color(0xFF60A5FA), modifier = Modifier.size(26.dp))
+                    Spacer(Modifier.width(10.dp))
+                    AutoSizeText(
+                        selectedLocation?.cityName ?: i18n(R.string.uw_regio),
+                        maxSize = 20.sp, minSize = 14.sp,
+                        fontWeight = FontWeight.Black, color = Color.White,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Icon(Icons.Default.Edit, i18n(R.string.andere_stad_kiezen), tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(22.dp))
                 }
             }
 
@@ -149,20 +158,21 @@ fun WeatherScreen(onBack: () -> Unit, viewModel: WeatherViewModel = viewModel())
                 }
             } else {
                 val data = weatherData!!
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SafetyTrafficLight(safetyStatus, data.temp)
                     
                     // Main Weather Display (Bento Style)
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(40.dp),
+                        shape = RoundedCornerShape(minOf(LocalButtonCorner.current, 28.dp)),
                         color = Color(0xFF1E293B),
                         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
                     ) {
-                        Column(Modifier.padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(i18n(R.string.kledingadvies), fontSize = 14.sp, fontWeight = FontWeight.Black, color = Color(0xFF60A5FA), letterSpacing = 2.sp)
-                            Spacer(Modifier.height(12.dp))
-                            Text(data.clothingIcons, fontSize = 80.sp)
+                        // "What to wear" on one line, the clothes centred below it.
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(i18n(R.string.kledingadvies), fontSize = 16.sp, fontWeight = FontWeight.Black, color = Color(0xFF60A5FA), maxLines = 1)
+                            Spacer(Modifier.height(4.dp))
+                            Text(data.clothingIcons, fontSize = 40.sp, lineHeight = 48.sp, textAlign = TextAlign.Center)
                         }
                     }
 
@@ -174,7 +184,7 @@ fun WeatherScreen(onBack: () -> Unit, viewModel: WeatherViewModel = viewModel())
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(110.dp)
+                            .height(60.dp)
                             .scale(scaleAudio)
                             .clickable(
                                 interactionSource = interactionSourceAudio,
@@ -189,18 +199,18 @@ fun WeatherScreen(onBack: () -> Unit, viewModel: WeatherViewModel = viewModel())
                                     tts?.speak(speech, TextToSpeech.QUEUE_FLUSH, null, "WeatherSpeak")
                                 }
                             ),
-                        shape = RoundedCornerShape(40.dp),
+                        shape = RoundedCornerShape(minOf(LocalButtonCorner.current, 30.dp)),
                         color = Color(0xFF2563EB), // Blue
                         shadowElevation = 8.dp
                     ) {
                         Row(
-                            Modifier.padding(horizontal = 24.dp),
+                            Modifier.padding(horizontal = 16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center
                         ) {
-                            Icon(Icons.AutoMirrored.Filled.VolumeUp, null, modifier = Modifier.size(44.dp), tint = Color.White)
-                            Spacer(Modifier.width(20.dp))
-                            Text(i18n(R.string.luister_naar_advies), fontSize = 24.sp, fontWeight = FontWeight.Black, color = Color.White)
+                            Icon(Icons.AutoMirrored.Filled.VolumeUp, null, modifier = Modifier.size(32.dp), tint = Color.White)
+                            Spacer(Modifier.width(12.dp))
+                            AutoSizeText(i18n(R.string.luister_naar_advies), maxSize = 20.sp, minSize = 14.sp, fontWeight = FontWeight.Black, color = Color.White)
                         }
                     }
 
@@ -209,10 +219,10 @@ fun WeatherScreen(onBack: () -> Unit, viewModel: WeatherViewModel = viewModel())
                     if (data.activityAdvice.isNotEmpty()) AdviceCard(data.activityAdvice, Color(0xFF8B5CF6), "🚶")
                     if (data.uvAdvice.isNotEmpty()) AdviceCard(data.uvAdvice, Color(0xFFF59E0B), "☀️")
 
-                    Text(i18n(R.string.dagdelen), fontSize = 22.sp, fontWeight = FontWeight.Black, color = Color.White, modifier = Modifier.padding(top = 8.dp))
+                    Text(i18n(R.string.dagdelen), fontSize = 18.sp, fontWeight = FontWeight.Black, color = Color.White, modifier = Modifier.padding(top = 4.dp))
                     dayParts.forEach { part -> DayPartCard(part) }
                     
-                    Spacer(Modifier.height(32.dp))
+                    Spacer(Modifier.height(24.dp))
                 }
             }
         }
@@ -233,19 +243,19 @@ fun WeatherScreen(onBack: () -> Unit, viewModel: WeatherViewModel = viewModel())
 fun AdviceCard(text: String, accentColor: Color, icon: String) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(40.dp),
+        shape = RoundedCornerShape(minOf(LocalButtonCorner.current, 28.dp)),
         color = accentColor.copy(alpha = 0.1f),
         border = BorderStroke(1.dp, accentColor.copy(alpha = 0.3f))
     ) {
-        Row(Modifier.padding(24.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(64.dp).background(accentColor.copy(alpha = 0.2f), CircleShape),
+                Modifier.size(42.dp).background(accentColor.copy(alpha = 0.2f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Text(icon, fontSize = 32.sp)
+                Text(icon, fontSize = 22.sp)
             }
-            Spacer(Modifier.width(20.dp))
-            Text(text, fontSize = 18.sp, fontWeight = FontWeight.Black, color = Color.White)
+            Spacer(Modifier.width(12.dp))
+            Text(text, fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = Color.White)
         }
     }
 }
@@ -260,14 +270,17 @@ fun SafetyTrafficLight(status: SafetyStatus, temp: Double) {
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(40.dp),
+        shape = RoundedCornerShape(minOf(LocalButtonCorner.current, 28.dp)),
         color = color.copy(alpha = 0.15f),
         border = BorderStroke(3.dp, color)
     ) {
-        Row(Modifier.padding(24.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-            Box(Modifier.size(16.dp).background(color, CircleShape))
-            Spacer(Modifier.width(16.dp))
-            Text(text.uppercase(), fontSize = 18.sp, fontWeight = FontWeight.Black, color = color, textAlign = TextAlign.Center)
+        // Temperature now, big, next to the traffic-light advice.
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("${temp.toInt()}°", fontSize = 40.sp, fontWeight = FontWeight.Black, color = Color.White)
+            Spacer(Modifier.width(14.dp))
+            Box(Modifier.size(14.dp).background(color, CircleShape))
+            Spacer(Modifier.width(10.dp))
+            Text(text, fontSize = 17.sp, lineHeight = 21.sp, fontWeight = FontWeight.Black, color = color)
         }
     }
 }
@@ -276,23 +289,23 @@ fun SafetyTrafficLight(status: SafetyStatus, temp: Double) {
 fun DayPartCard(part: DayPartForecast) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(40.dp),
+        shape = RoundedCornerShape(minOf(LocalButtonCorner.current, 28.dp)),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.05f))
     ) {
         Row(
-            Modifier.padding(24.dp),
+            Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(Modifier.weight(1f)) {
                 Text(part.label.uppercase(), fontSize = 12.sp, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary, letterSpacing = 1.sp)
-                Text(part.condition, fontSize = 22.sp, fontWeight = FontWeight.Black, color = Color.White)
+                Text(part.condition, fontSize = 18.sp, lineHeight = 22.sp, fontWeight = FontWeight.Black, color = Color.White)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(getWeatherEmoji(part.icon), fontSize = 44.sp)
-                Spacer(Modifier.width(20.dp))
-                Text("${part.temp}°", fontSize = 32.sp, fontWeight = FontWeight.Black, color = Color.White)
+                Text(getWeatherEmoji(part.icon), fontSize = 32.sp)
+                Spacer(Modifier.width(12.dp))
+                Text("${part.temp}°", fontSize = 26.sp, fontWeight = FontWeight.Black, color = Color.White)
             }
         }
     }
