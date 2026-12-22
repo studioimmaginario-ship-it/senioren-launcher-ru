@@ -18,8 +18,9 @@ android {
         applicationId = "com.seniorenlauncher"
         minSdk = 26
         targetSdk = 36
-        versionCode = 22
-        versionName = "1.5.0"
+        versionCode = 23
+        // Our own numbering: upstream base 1.5.0, "-it.N" = our N-th version. Raise both on every install.
+        versionName = "1.5.0-it.1"
     }
 
     // Telegram API credentials: read from telegram.properties (git-ignored). See TELEGRAM.md.

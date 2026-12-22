@@ -58,6 +58,7 @@ class UpdateManager(private val context: Context) {
     }
 
     suspend fun checkForUpdates(): GitHubRelease? = withContext(Dispatchers.IO) {
+        if (!AUTO_UPDATE_ENABLED) return@withContext null
         try {
             val latest = latestRelease()
             val remote = latest.tagName.removePrefix("v").trim()
@@ -149,6 +150,12 @@ class UpdateManager(private val context: Context) {
     }
 
     companion object {
+        /**
+         * Off: GITHUB_REPO is the original project, whose releases are signed with another key and could
+         * never install over our build. Updates are installed by hand (adb) until we publish our own
+         * signed releases; then point GitHubService.REPO to the fork and set this to true.
+         */
+        const val AUTO_UPDATE_ENABLED = false
         private const val TAG = "UpdateManager"
         /** Version being installed, for the "tap to install" notification. */
         @Volatile private var pendingVersion = ""

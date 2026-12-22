@@ -257,6 +257,8 @@ fun ScreenHeader(
     title: String,
     onBack: () -> Unit,
     compact: Boolean = true,
+    /** True inside a sub-level of the screen (a photo folder, a chat…): the arrow goes one level up, not Home. */
+    inner: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
     val goHome = LocalGoHome.current
@@ -276,7 +278,7 @@ fun ScreenHeader(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Surface(
-                onClick = { (goHome ?: onBack)() },
+                onClick = { if (inner) onBack() else (goHome ?: onBack)() },
                 modifier = if (compact) Modifier.size(width = 64.dp, height = 48.dp) else Modifier.size(64.dp),
                 shape = RoundedCornerShape(if (compact) 20.dp else 28.dp),
                 color = Color(0xFF1E293B), // Slate 800
@@ -326,11 +328,12 @@ fun AutoSizeText(
         fontWeight = fontWeight,
         color = color,
         textAlign = textAlign,
+        // softWrap stays on: text that does not fit then needs a 2nd line, which maxLines = 1 cuts off,
+        // and that shows as hasVisualOverflow. (With softWrap = false the overflow was never reported.)
         maxLines = 1,
-        softWrap = false,
         overflow = TextOverflow.Clip,
         onTextLayout = { r ->
-            if (r.didOverflowWidth && size.value > minSize.value) {
+            if (r.hasVisualOverflow && size.value > minSize.value) {
                 size = maxOf(size.value * 0.9f, minSize.value).sp
             } else ready = true
         }

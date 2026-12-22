@@ -59,7 +59,8 @@ fun MedicationScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize().background(Color(0xFF0F172A)).padding(horizontal = 20.dp)) {
         ScreenHeader(
             title = if (showHistory) i18n(R.string.logboek) else i18n(R.string.medicijnen_2), 
-            onBack = { if (showHistory) showHistory = false else onBack() }
+            onBack = { if (showHistory) showHistory = false else onBack() },
+            inner = showHistory
         )
         
         // Android 17 Glass Tab Switcher

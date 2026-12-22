@@ -4,4 +4,5 @@
     <string name="upd_title">Доступна новая версия %1$s</string>
     <string name="upd_text">Нажмите, чтобы установить.</string>
     <string name="upd_failed">Не удалось обновить. Попробуйте позже.</string>
+    <string name="upd_disabled">Автообновление выключено (версия %1$s): новые версии устанавливаются с ПК.</string>
 </resources>

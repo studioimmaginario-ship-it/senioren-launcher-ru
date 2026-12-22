@@ -7,6 +7,7 @@ import android.app.RecoverableSecurityException
 import android.content.ContentUris
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -47,6 +48,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import coil.compose.SubcomposeAsyncImage
+import coil.request.ImageRequest
 import com.seniorenlauncher.ui.components.ScreenHeader
 import kotlinx.coroutines.launch
 import java.io.File
@@ -152,13 +155,17 @@ fun PhotosScreen(onBack: () -> Unit) {
             else -> i18n(R.string.foto_albums)
         }
         
-        ScreenHeader(title = title, onBack = {
+        val innerLevel = initialPageIndex != null || selectedFolder != null
+        val goUp = {
             when {
                 initialPageIndex != null -> initialPageIndex = null
                 selectedFolder != null -> selectedFolder = null
                 else -> onBack()
             }
-        })
+        }
+        // Phone's back gesture too: photo -> folder -> albums.
+        BackHandler(enabled = innerLevel) { goUp() }
+        ScreenHeader(title = title, onBack = goUp, inner = innerLevel)
 
         if (isLoading) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -203,14 +210,12 @@ fun PhotosScreen(onBack: () -> Unit) {
                             .aspectRatio(1f)
                             .clip(RoundedCornerShape(20.dp))
                             .clickable { initialPageIndex = index },
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
+                        // Thin edge: a dark photo (e.g. a screenshot of this launcher) stays visible as a square.
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.25f)),
                         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                     ) {
-                        AsyncImage(
-                            model = photo.uri,
-                            contentDescription = null,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
-                        )
+                        PhotoThumb(photo.uri, sizePx = 360)
                     }
                 }
             }
@@ -232,12 +237,7 @@ fun FolderCard(folder: FolderItem, onClick: () -> Unit) {
     ) {
         Column {
             Box(Modifier.weight(1f)) {
-                AsyncImage(
-                    model = folder.firstPhotoUri,
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop
-                )
+                PhotoThumb(folder.firstPhotoUri, sizePx = 480)
                 Surface(
                     Modifier
                         .align(Alignment.BottomEnd)
@@ -286,7 +286,7 @@ fun PhotoPagerView(
             modifier = Modifier.fillMaxSize()
         ) { page ->
             AsyncImage(
-                model = photos[page].uri,
+                model = ImageRequest.Builder(context).data(photos[page].uri).allowHardware(false).build(),
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Fit
@@ -430,4 +430,30 @@ fun fetchPhotos(context: Context): List<PhotoItem> {
         }
     } catch (e: Exception) {}
     return photoList
+}
+
+/**
+ * A square-cropped photo, decoded small. No hardware bitmaps: on some Android 8 phones (first version
+ * with them) they stay black. While loading a spinner, if it cannot be read a "broken image" sign,
+ * so an empty folder can no longer look like a black screen.
+ */
+@Composable
+fun PhotoThumb(uri: android.net.Uri, sizePx: Int) {
+    val context = LocalContext.current
+    SubcomposeAsyncImage(
+        model = ImageRequest.Builder(context).data(uri).size(sizePx).allowHardware(false).build(),
+        contentDescription = null,
+        modifier = Modifier.fillMaxSize(),
+        contentScale = ContentScale.Crop,
+        loading = {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(Modifier.size(28.dp), strokeWidth = 3.dp)
+            }
+        },
+        error = {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Icon(androidx.compose.material.icons.Icons.Default.BrokenImage, null, tint = Color.White.copy(alpha = 0.5f), modifier = Modifier.size(36.dp))
+            }
+        }
+    )
 }

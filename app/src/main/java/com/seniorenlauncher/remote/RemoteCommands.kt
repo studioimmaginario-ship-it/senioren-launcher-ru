@@ -342,6 +342,7 @@ object RemoteCommands {
      */
     private suspend fun processUpgrade(context: Context, source: CommandSource): String? {
         val from = com.seniorenlauncher.BuildConfig.VERSION_NAME
+        if (!com.seniorenlauncher.util.UpdateManager.AUTO_UPDATE_ENABLED) return i18n(R.string.upd_disabled, from)
         val um = com.seniorenlauncher.util.UpdateManager(context)
         val release = um.checkForUpdates() ?: return i18n(R.string.rc_upgrade_latest, from)
         val to = release.tagName.removePrefix("v")

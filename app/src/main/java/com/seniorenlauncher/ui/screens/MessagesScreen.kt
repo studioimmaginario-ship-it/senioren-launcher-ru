@@ -104,6 +104,9 @@ fun MessagesScreen(
         }
     }
 
+    // Phone's back gesture too: chat / new message -> list of conversations.
+    androidx.activity.compose.BackHandler(enabled = activeView != MessageView.Overview) { backHandler() }
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = Color(0xFF0F172A)
@@ -121,7 +124,8 @@ fun MessagesScreen(
                             MessageView.NewMessage -> i18n(R.string.nieuw_2)
                             MessageView.TelegramSetup -> "Telegram"
                         },
-                        onBack = backHandler
+                        onBack = backHandler,
+                        inner = activeView != MessageView.Overview
                     ) {
                         // Text size A-/A+ in the header row, small so the title keeps its room.
                         Spacer(Modifier.width(8.dp))

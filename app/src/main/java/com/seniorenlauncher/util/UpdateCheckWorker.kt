@@ -57,6 +57,12 @@ class UpdateCheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWorke
         /** Daily background check plus one check right away. */
         fun schedule(context: Context) {
             val wm = WorkManager.getInstance(context)
+            if (!UpdateManager.AUTO_UPDATE_ENABLED) {
+                // Also stops the daily check an earlier version already scheduled on this phone.
+                wm.cancelUniqueWork(PERIODIC)
+                wm.cancelUniqueWork(ONCE)
+                return
+            }
             val net = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
             wm.enqueueUniquePeriodicWork(
                 PERIODIC, ExistingPeriodicWorkPolicy.KEEP,

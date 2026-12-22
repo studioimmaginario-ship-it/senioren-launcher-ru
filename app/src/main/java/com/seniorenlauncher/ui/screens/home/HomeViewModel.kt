@@ -56,7 +56,8 @@ class HomeViewModel : ViewModel() {
                 )
             }
 
-        val visibleStandardApps = ALL_APPS.filter { it.id in settings.visibleApps || it.id == "settings" || it.id == "wifi" || it.id == "bluetooth" }.map { 
+        // Only Settings is always there (no toggle for it); Wi-Fi and Bluetooth follow their toggle.
+        val visibleStandardApps = ALL_APPS.filter { it.id in settings.visibleApps || it.id == "settings" }.map { 
             HomeApp(
                 id = it.id,
                 name = it.name,

@@ -576,6 +576,9 @@ fun SettingsScreenContent(
                 )
                 Spacer(Modifier.height(12.dp))
                 // Version and "check for updates" (straight from the GitHub releases)
+                if (!UpdateManager.AUTO_UPDATE_ENABLED) {
+                    Text(i18n(R.string.upd_disabled, com.seniorenlauncher.BuildConfig.VERSION_NAME), fontSize = 15.sp, lineHeight = 19.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                     Button(
                         onClick = {
